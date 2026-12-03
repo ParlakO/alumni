@@ -81,6 +81,21 @@ class AuthTokenResponse(BaseModel):
     user: User
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=120, example="ada@iu.edu.tr")
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(..., min_length=10, description="Signed password reset token")
+    new_password: str = Field(..., min_length=6, max_length=128, example="newsecret123")
+
+
+class AdminMailTestRequest(BaseModel):
+    to_email: str = Field(..., min_length=5, max_length=120, example="test@example.com")
+    subject: str = Field(default="AlumniTrack Mailtrap Test", min_length=1, max_length=150)
+    message: str = Field(default="Bu e-posta AlumniTrack Admin Panel üzerinden test amaçlı gönderilmiştir.", min_length=1, max_length=2000)
+
+
 # --- 2. Job Posting Schemas ---
 class JobPostingBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=120, example="Junior Developer")
@@ -332,6 +347,22 @@ class UserModel:
             if not record:
                 return None
             record.role = role
+            session.commit()
+            session.refresh(record)
+            return record.to_dict()
+        finally:
+            if close_needed:
+                session.close()
+
+    def update_password(self, user_id: int, new_password: str, db: Optional[Any] = None) -> Optional[dict]:
+        """Hashes and updates a user's password (used by password reset flow)."""
+        from app.auth import hash_password
+        session, close_needed = self._get_session(db)
+        try:
+            record = session.query(UserRecord).filter(UserRecord.id == user_id).first()
+            if not record:
+                return None
+            record.password_hash = hash_password(new_password)
             session.commit()
             session.refresh(record)
             return record.to_dict()

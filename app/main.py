@@ -14,6 +14,7 @@ from app.controllers import (
     api_job_controller,
     api_application_controller,
     api_auth_controller,
+    api_ai_controller,
     web_auth_controller,
 )
 from app.auth import require_admin
@@ -374,8 +375,11 @@ async def trigger_seed(
 # REGISTER CONTROLLERS (API & Web Views)
 # ===================================================================
 
-# Auth & Admin API: /api/register, /api/login, /api/logout, /api/me, /api/admin/*
+# Auth & Admin API: /api/register, /api/login, /api/logout, /api/me, /api/forgot-password, /api/reset-password, /api/admin/*
 app.include_router(api_auth_controller.router)
+
+# Second External Service API: /api/ai/* (Controller -> AiCareerService -> AiProvider)
+app.include_router(api_ai_controller.router)
 
 # Controller 1: /api/users (Users & Nested Job/Application Routes)
 app.include_router(api_user_controller.router)

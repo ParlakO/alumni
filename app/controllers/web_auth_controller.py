@@ -6,7 +6,12 @@ from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from app.auth import create_access_token, get_current_user_optional
+from app.auth import (
+    create_access_token,
+    create_password_reset_token,
+    decode_password_reset_token,
+    get_current_user_optional,
+)
 from app.database import get_db
 from app.models import (
     JobPostingCreate,
@@ -16,6 +21,8 @@ from app.models import (
     job_model,
     user_model,
 )
+from app.services.mail_service import mail_service
+from app.services.ai_service import ai_career_service
 
 VIEWS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "views")
 templates = Jinja2Templates(directory=VIEWS_DIR)
@@ -99,6 +106,11 @@ async def register_submit(
             status.HTTP_400_BAD_REQUEST,
         )
 
+    try:
+        mail_service.send_welcome_email(new_user)
+    except Exception:
+        pass
+
     token = create_access_token(new_user)
     resp = _redirect("/me?welcome=1")
     resp.set_cookie(
@@ -167,6 +179,83 @@ async def logout_view():
     return resp
 
 
+@router.get("/forgot-password", response_class=HTMLResponse, include_in_schema=False)
+async def forgot_password_page(request: Request):
+    return _render(request, "auth/forgot_password.html", {"title": "Şifremi Unuttum"})
+
+
+@router.post("/forgot-password", response_class=HTMLResponse, include_in_schema=False)
+async def forgot_password_submit(
+    request: Request,
+    email: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    user = user_model.get_by_email(email, db=db)
+    if user:
+        reset_token = create_password_reset_token(user)
+        base_url = os.environ.get("APP_BASE_URL", str(request.base_url).rstrip("/"))
+        reset_url = f"{base_url}/reset-password?token={reset_token}"
+        try:
+            mail_service.send_password_reset_email(user, reset_token, reset_url)
+        except Exception:
+            pass
+    return _render(
+        request,
+        "auth/forgot_password.html",
+        {
+            "title": "Şifremi Unuttum",
+            "success": "Eğer bu e-posta adresi sistemde kayıtlıysa, şifre sıfırlama bağlantısı gönderildi (Mailtrap / Sandbox).",
+        },
+    )
+
+
+@router.get("/reset-password", response_class=HTMLResponse, include_in_schema=False)
+async def reset_password_page(request: Request, token: str = ""):
+    return _render(
+        request,
+        "auth/reset_password.html",
+        {"title": "Parola Sıfırla", "token": token},
+    )
+
+
+@router.post("/reset-password", response_class=HTMLResponse, include_in_schema=False)
+async def reset_password_submit(
+    request: Request,
+    token: str = Form(""),
+    new_password: str = Form(""),
+    confirm_password: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    if len(new_password) < 6:
+        return _render(
+            request,
+            "auth/reset_password.html",
+            {"title": "Parola Sıfırla", "token": token, "error": "Yeni parola en az 6 karakter olmalıdır."},
+            status.HTTP_400_BAD_REQUEST,
+        )
+    if new_password != confirm_password:
+        return _render(
+            request,
+            "auth/reset_password.html",
+            {"title": "Parola Sıfırla", "token": token, "error": "Parolalar birbiriyle eşleşmiyor."},
+            status.HTTP_400_BAD_REQUEST,
+        )
+    claims = decode_password_reset_token(token)
+    if not claims:
+        return _render(
+            request,
+            "auth/reset_password.html",
+            {"title": "Parola Sıfırla", "token": token, "error": "Geçersiz veya süresi dolmuş sıfırlama tokenı."},
+            status.HTTP_400_BAD_REQUEST,
+        )
+    user_model.update_password(claims["id"], new_password, db=db)
+    return _render(
+        request,
+        "auth/login.html",
+        {"title": "Giriş Yap (Login)", "success": "Parolanız başarıyla güncellendi. Yeni parolanızla giriş yapabilirsiniz."},
+    )
+
+
 # ===================================================================
 # 2. USER-SPECIFIC PAGES: /me, /my-jobs, /my-applications (Item #7)
 # ===================================================================
@@ -184,9 +273,10 @@ async def my_profile_page(
 
     my_jobs = job_model.get_by_user_id(user["id"], db=db)
     my_apps = application_model.get_by_user_id(user["id"], db=db)
+    ai_advice = ai_career_service.get_career_advice(user, job_model.get_all(db=db))
     success = None
     if welcome:
-        success = f"Hoş geldiniz, {user['name']}! Hesabınız oluşturuldu ve oturumunuz açıldı."
+        success = f"Hoş geldiniz, {user['name']}! Hesabınız oluşturuldu ve hoş geldiniz e-postası gönderildi."
     elif updated:
         success = "Profil bilgileriniz başarıyla güncellendi."
 
@@ -198,6 +288,7 @@ async def my_profile_page(
             "user": user,
             "jobs_count": len(my_jobs),
             "apps_count": len(my_apps),
+            "ai_advice": ai_advice,
             "success": success,
         },
     )
@@ -418,10 +509,36 @@ async def admin_dashboard(
             "applications": apps,
             "user_map": user_map,
             "job_map": job_map,
+            "mail_status": mail_service.get_status(),
+            "mail_logs": mail_service.get_recent_logs()[:10],
+            "ai_status": ai_career_service.get_status(),
             "success": msg,
             "error": err,
         },
     )
+
+
+@router.post("/admin/mail-test", include_in_schema=False)
+async def admin_send_mail_test(
+    request: Request,
+    to_email: str = Form(""),
+    subject: str = Form("AlumniTrack Mailtrap Test"),
+    message: str = Form("Admin panelinden gönderilen test e-postasıdır."),
+):
+    user = get_current_user_optional(request)
+    if not user or user.get("role") != "admin":
+        return _redirect("/login?next=/admin")
+
+    try:
+        res = mail_service.send_admin_test_email(
+            to_email=to_email.strip(),
+            subject=subject.strip() or "AlumniTrack Mailtrap Test",
+            message=message.strip() or "Test mesajı",
+            triggered_by=user["email"],
+        )
+        return _redirect(f"/admin?msg=Test+e-postası+gönderildi+({res['provider']}:+{to_email.strip()})")
+    except Exception as e:
+        return _redirect(f"/admin?err=Mail+gönderilemedi:+{str(e)}")
 
 
 @router.post("/admin/users/{user_id}/role", include_in_schema=False)

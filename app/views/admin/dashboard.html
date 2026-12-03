@@ -20,6 +20,66 @@
   </div>
 </div>
 
+<!-- Mail Test & External Services Card (Controller -> Service -> Provider) -->
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <h2>📧 Mail Test (Mailtrap.io Integration)</h2>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <span class="badge" style="background: rgba(16,185,129,0.15); color: #6ee7b7;">
+        Mail Provider: {{ mail_status.provider if mail_status else 'console-sandbox' }}
+      </span>
+      <span class="badge" style="background: rgba(99,102,241,0.18); color: #c7d2fe;">
+        AI Service: {{ ai_status.provider if ai_status else 'local-career-advisor' }}
+      </span>
+    </div>
+  </div>
+  <form method="POST" action="/admin/mail-test" class="grid">
+    <label>
+      Alıcı E-posta *
+      <input type="email" name="to_email" required placeholder="test@example.com" value="{{ current_user.email }}">
+    </label>
+    <label>
+      Konu *
+      <input type="text" name="subject" required value="AlumniTrack Admin Mailtrap Test">
+    </label>
+    <label class="full">
+      Mesaj İçeriği *
+      <input type="text" name="message" required value="Merhaba! Bu e-posta AlumniTrack Admin Panel Mail Test aracılığıyla gönderilmiştir.">
+    </label>
+    <div class="full">
+      <button type="submit" class="btn btn-primary">📤 Test E-postası Gönder</button>
+    </div>
+  </form>
+
+  {% if mail_logs %}
+  <div style="margin-top: 1.25rem;">
+    <h3 style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 0.6rem;">Son Gönderilen E-postalar ({{ mail_logs|length }})</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Olay</th>
+          <th>Alıcı</th>
+          <th>Konu</th>
+          <th>Provider</th>
+          <th>Durum</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in mail_logs %}
+        <tr>
+          <td><code>{{ log.event }}</code></td>
+          <td>{{ log.to }}</td>
+          <td>{{ log.subject }}</td>
+          <td><code>{{ log.provider }}</code></td>
+          <td><span class="badge">{{ log.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
 <!-- Users & Roles Management -->
 <div class="card">
   <h2>🛡️ Kullanıcı ve Rol Yönetimi ({{ users|length }})</h2>

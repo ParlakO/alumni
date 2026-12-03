@@ -27,10 +27,14 @@ class AuthMiddleware(BaseHTTPMiddleware):
         ("POST", "/api/login"),
         ("POST", "/api/logout"),
         ("POST", "/api/register"),
+        ("POST", "/api/forgot-password"),
+        ("POST", "/api/reset-password"),
         ("GET", "/api/jobs"),
         ("POST", "/api/users"),
+        ("GET", "/api/ai/status"),
     }
     PUBLIC_JOB_DETAIL_RE = re.compile(r"^/api/jobs/\d+$")
+    PUBLIC_AI_JOB_SUMMARY_RE = re.compile(r"^/api/ai/jobs/\d+/summary$")
 
     @classmethod
     def _is_public_api_route(cls, method: str, path: str) -> bool:
@@ -40,7 +44,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
             return True
         if (m, normalized) in cls.PUBLIC_API_EXACT:
             return True
-        if m == "GET" and cls.PUBLIC_JOB_DETAIL_RE.match(normalized):
+        if m == "GET" and (cls.PUBLIC_JOB_DETAIL_RE.match(normalized) or cls.PUBLIC_AI_JOB_SUMMARY_RE.match(normalized)):
             return True
         return False
 

@@ -19,6 +19,23 @@
   </dl>
 </div>
 
+{% if ai_advice %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+    <h2>🤖 AI Kariyer Asistanı (External Service #2)</h2>
+    <span class="badge">Provider: {{ ai_advice.provider }} ({{ ai_advice.model }})</span>
+  </div>
+  <p style="color: #e2e8f0; line-height: 1.6; margin-bottom: 1rem;">{{ ai_advice.advice }}</p>
+  {% if ai_advice.recommended_jobs %}
+  <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+    {% for j in ai_advice.recommended_jobs %}
+      <span class="badge" style="background: rgba(16,185,129,0.14); color: #6ee7b7;">💼 {{ j.title }} @ {{ j.company }}</span>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="card">
   <h2>✏️ Profilimi Güncelle</h2>
   <form method="POST" action="/me" class="grid">

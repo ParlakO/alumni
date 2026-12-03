@@ -58,6 +58,8 @@ def decode_access_token(token: str) -> Optional[dict]:
         return None
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("purpose") == "password_reset":
+            return None
         user_id = payload.get("id") or (int(payload["sub"]) if "sub" in payload else None)
         if user_id is None:
             return None
@@ -67,6 +69,35 @@ def decode_access_token(token: str) -> Optional[dict]:
             "email": payload.get("email", ""),
             "role": payload.get("role", "graduate"),
         }
+    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError, ValueError, TypeError):
+        return None
+
+
+def create_password_reset_token(user: dict, expires_minutes: int = 15) -> str:
+    """Creates a short-lived signed JWT specifically scoped for password resets."""
+    now = datetime.now(timezone.utc)
+    exp = now + timedelta(minutes=expires_minutes)
+    payload = {
+        "sub": str(user["id"]),
+        "id": int(user["id"]),
+        "email": user["email"],
+        "purpose": "password_reset",
+        "iat": int(now.timestamp()),
+        "exp": int(exp.timestamp()),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def decode_password_reset_token(token: str) -> Optional[dict]:
+    """Validates a password reset JWT and returns {id, email} or None."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("purpose") != "password_reset":
+            return None
+        user_id = payload.get("id") or int(payload["sub"])
+        return {"id": int(user_id), "email": payload.get("email", "")}
     except (jwt.ExpiredSignatureError, jwt.InvalidTokenError, ValueError, TypeError):
         return None
 

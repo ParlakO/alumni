@@ -25,6 +25,8 @@ Proje, ders müfredatındaki 6 haftalık kazanımları açık ve modüler biçim
 | **Week 6** | Relational Data & Advanced Routing | [`ddd.md`](ddd.md), [`alembic/`](alembic/), [`app/database.py`](app/database.py), [`app/models.py`](app/models.py), [`app/controllers/`](app/controllers/) | - **Relational Data:** `job_postings` (1:N One-to-Many / hasMany / belongsTo) and `applications` (N:M Many-to-Many Join Table, `UNIQUE(user_id, job_posting_id)` with `409 Conflict`).<br>- **New Migration:** *"A new file — never edit the old one"* rule.<br>- **Deletion Rule:** `RESTRICT` strategy (Active job posting prevents deleting user; `409 Conflict`).<br>- **Nested Routes:** `POST /api/users/:id/jobs` (owner from URL path, 404/201), `GET /api/users/:id/jobs`.<br>- **Include (Join):** `GET /api/users/:id?include=jobs` (`LEFT JOIN`).<br>- **Two Lists Principle:** `GET /api/jobs/:id/applications` vs `GET /api/jobs/:id/applicants`.<br>- **Seeding:** `JobPostingFactory` and `ApplicationFactory` (`seed.py`).<br>- **🏠 Homework:** *UI for Job Postings & Applications:* Interactive portal (`/static/index.html`). |
 | **Middlewares & Guardians** | Logger, 404 Guardian, 5xx Guardian & Validation Rules | [`app/middleware.py`](app/middleware.py), [`app/logger.py`](app/logger.py), [`app/views/404.html`](app/views/404.html), [`logs/error.logs`](logs/error.logs) | - **Logger Middleware:** Live request logging in `time method route res type duration` format.<br>- **Validation Rules:** `title required` (max 120 chars), `company required`, optional `city` & `description`.<br>- **404 Guardian:** Reasoned 404 error responses & generic browser redirect (`/404`).<br>- **5xx Guardian:** System crash prevention & stack trace logging to `logs/error.logs`. |
 | **Design & Brand** | Brand Guidelines & Design System Specification | [`brand.md`](brand.md), [`DESIGN.MD`](DESIGN.MD) | - **Brand Identity:** Mission, core values, typography, and tone of voice ([`brand.md`](brand.md)).<br>- **Design System:** Design tokens, glassmorphism, responsive grid & components compliant with `styles.refero.design` & `VoltAgent/awesome-design-md` ([`DESIGN.MD`](DESIGN.MD)). |
+| **Week 7** | Authentication, Authorization & Admin Panel | [`app/auth.py`](app/auth.py), [`app/middleware.py`](app/middleware.py), [`app/controllers/api_auth_controller.py`](app/controllers/api_auth_controller.py), [`app/controllers/web_auth_controller.py`](app/controllers/web_auth_controller.py), [`ddd.md`](ddd.md) | - **Roles (`guest`, `graduate`, `admin`) & RBAC:** Permission matrix enforced on server.<br>- **Security:** `bcrypt` salted password hashing, JWT (`Bearer` + cookie), `AuthMiddleware` (`401` before validation, `403` on forbidden).<br>- **Pages:** Register, Login/Logout, Dynamic Role Navigation, User-Specific Pages (`/me`, `/my-jobs`, `/my-applications`) & Admin Panel (`/admin`). |
+| **Week 8** | Layered Architecture (`Controller -> Service -> Provider`) & External Services | [`app/services/`](app/services/), [`app/providers/`](app/providers/), [`app/controllers/api_ai_controller.py`](app/controllers/api_ai_controller.py), [`test_services.py`](test_services.py) | - **Layers:** Clean `Controller ➔ Service ➔ Provider` separation.<br>- **Outbound Service 1 (Mailing / Mailtrap.io):** Welcome email on register, password reset email (`/forgot-password`, `/reset-password`), and Admin Panel Mail Test (`/admin`).<br>- **Outbound Service 2 (AI Career Assistant):** Gemini API / local fallback provider for personalized career advice (`/api/ai/career-advice`) and job summaries (`/api/ai/jobs/:id/summary`). |
 
 
 ---
@@ -123,8 +125,50 @@ Design language is fully structured in [`DESIGN.MD`](DESIGN.MD) adhering to [`st
   - Görevi: **View katmanını** kullanır. `GET /users` → Model'den kullanıcıları alıp `users/index.html` şablonunu render eder; `POST /users` → HTML formunu işler, `UserModel.create()` çağırır ve `303` ile `GET /users`'a yönlendirir (Post/Redirect/Get). Hata durumunda form, hata mesajıyla `400` olarak tekrar gösterilir.
 
 ### 3. View (Week 4)
-- **Dosya:** [`app/views/users/index.html`](file:///c:/Users/osman.parlak.ISTBTC/alumni/app/views/users/index.html)
+- **Dosya:** [`app/views/users/index.html`](app/views/users/index.html)
 - Controller'dan gelen `users`, `error`, `success` değişkenlerini Jinja2 ile HTML'e dönüştürür (çıktılar otomatik escape edilir).
+
+---
+
+## 🧩 Layered Architecture & Outbound Services (`Controller ➔ Service ➔ Provider`)
+
+Uygulama dış servislerle (e-posta gönderimi, yapay zeka asistanı vb.) doğrudan kontrolcüler üzerinden değil, gevşek bağlı **Katmanlı Mimari** üzerinden haberleşir:
+
+```
+┌────────────────┐     ┌──────────────────┐     ┌─────────────────────────┐     ┌────────────────────┐
+│   Controller   │ ──► │     Service      │ ──► │        Provider         │ ──► │  External Service  │
+│ (HTTP / View)  │     │ (Business Logic) │     │ (Transport / Adapter)   │     │ (Mailtrap / AI)    │
+└────────────────┘     └──────────────────┘     └─────────────────────────┘     └────────────────────┘
+```
+
+### Katmanlar (Layers)
+1. **Controller Layer (`app/controllers/`):** HTTP isteklerini alır, kimlik/rol denetimi yapar ve iş mantığını Service veya Model katmanına devreder.
+2. **Service Layer (`app/services/`):** Uygulamanın iş senaryolarını yönetir (`MailService`, `AiCareerService`). Hangi sağlayıcının kullanılacağını soyutlar.
+3. **Provider Layer (`app/providers/`):** Dış servis protokollerini (SMTP, REST HTTP) uygular (`MailtrapSmtpProvider`, `ConsoleMailProvider`, `GeminiAiProvider`, `LocalCareerAiProvider`).
+4. **Model & Database Layer (`app/models.py`, `app/database.py`):** SQLAlchemy ORM, Pydantic DTO doğrulaması ve kalıcı SQLite işlemleri.
+5. **View Layer (`app/views/`, `app/static/`):** Jinja2 sunucu taraflı şablonlar ve dinamik rol bazlı SPA arayüzü.
+
+### Dış Servisler (Outbound Services)
+
+#### 1. Mailing Service — Mailtrap.io SMTP Entegrasyonu
+- **Provider:** [`app/providers/mail_provider.py`](app/providers/mail_provider.py) (`MailtrapSmtpProvider` / `ConsoleMailProvider` fallback)
+- **Service:** [`app/services/mail_service.py`](app/services/mail_service.py) (`MailService`)
+- **Kullanım Alanları:**
+  - **Kayıt (Register):** `POST /api/register` ve `POST /register` sonrasında yeni kullanıcıya otomatik hoş geldiniz e-postası gönderilir.
+  - **Parola Sıfırlama (Reset Password):** `POST /api/forgot-password` / `/forgot-password` 15 dakika geçerli imzalı sıfırlama bağlantısını e-posta ile iletir; `POST /api/reset-password` / `/reset-password` parolayı güvenli şekilde günceller.
+  - **Admin Panel Mail Test:** `/admin` panelindeki **Mail Test** formu ve `POST /api/admin/mail-test` uç noktası ile canlı Mailtrap teslimat testi yapılabilir.
+- **Kurulum (Mailtrap.io):**
+  1. [mailtrap.io](https://mailtrap.io) üzerinde ücretsiz hesap açıp **Email Testing ➔ Inboxes ➔ SMTP Settings** ekranından kullanıcı adı ve şifreyi alın.
+  2. `.env.example` dosyasını `.env` olarak kopyalayıp `MAILTRAP_HOST`, `MAILTRAP_PORT`, `MAILTRAP_USER`, `MAILTRAP_PASSWORD` değişkenlerini doldurun. (Tanımlı değilse uygulama otomatik olarak `console-sandbox` modunda çalışır.)
+
+#### 2. AI Career Assistant Service (İkinci Dış Servis Entegrasyonu)
+- **Provider:** [`app/providers/ai_provider.py`](app/providers/ai_provider.py) (`GeminiAiProvider` via `httpx` / `LocalCareerAiProvider` fallback)
+- **Service:** [`app/services/ai_service.py`](app/services/ai_service.py) (`AiCareerService`)
+- **Controller:** [`app/controllers/api_ai_controller.py`](app/controllers/api_ai_controller.py)
+- **Uç Noktalar:**
+  - `GET /api/ai/status`: Aktif AI sağlayıcı bilgisini döner.
+  - `GET /api/ai/career-advice`: Oturum açmış mezun için bölümüne ve açık ilanlara göre kişiselleştirilmiş kariyer önerileri üretir (`/me` sayfasında da görüntülenir).
+  - `GET /api/ai/jobs/:id/summary`: Belirli bir iş ilanı için özet ve mülakat hazırlık önerileri üretir.
 
 ---
 
@@ -300,6 +344,12 @@ python test_api.py
 
 # 2. Middleware, Guardian, 404/5xx ve Loglama Testleri:
 python test_middlewares.py
+
+# 3. Kimlik Doğrulama (JWT), Yetkilendirme (RBAC) ve Admin Paneli Testleri:
+python test_auth.py
+
+# 4. Mailtrap / Mailing, Parola Sıfırlama ve AI Dış Servis Testleri:
+python test_services.py
 ```
 
 ### 4. Veritabanı Migrasyonları (Alembic):
