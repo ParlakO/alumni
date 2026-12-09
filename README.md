@@ -9,6 +9,9 @@
 > - 📖 **Swagger API Dokümantasyonu:** [https://alumni-tracking-system-nu6q.onrender.com/docs](https://alumni-tracking-system-nu6q.onrender.com/docs)
 > - 🩺 **Health Check:** [https://alumni-tracking-system-nu6q.onrender.com/api/health](https://alumni-tracking-system-nu6q.onrender.com/api/health)
 > - 🗄️ **Database Status (PostgreSQL):** [https://alumni-tracking-system-nu6q.onrender.com/api/db-status](https://alumni-tracking-system-nu6q.onrender.com/api/db-status)
+> - 📈 **Live Platform Stats (CI/CD Doğrulanmış):** [https://alumni-tracking-system-nu6q.onrender.com/api/stats](https://alumni-tracking-system-nu6q.onrender.com/api/stats)
+>
+> ✅ **Otomatik CI/CD Doğrulaması (GitHub Actions → Render):** `GET /api/stats` (`v1.1.0`) özelliği `f57ecfa` commit'i ile `main` dalına pushlandı; [GitHub Actions CI Gate](https://github.com/ParlakO/alumni/actions/runs/48252616897) yeşil tik (✓) aldıktan sonra Render (`autoDeployTrigger: checksPass`) hiçbir manuel işlem olmadan yeni sürümü otomatik build edip canlıya aldı ve canlıda `200 OK` (PostgreSQL `production`) yanıtı doğrulandı.
 >
 > *(Not: Render ücretsiz plan kullanıldığı için 15 dakika trafik gelmezse sunucu uyur; ilk ziyarette açılması ~30–50 saniye sürebilir.)*
 
