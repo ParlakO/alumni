@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card" style="max-width: 480px; margin: 1.5rem auto; border-color: rgba(212, 177, 106, 0.34);">
+  <div style="display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1rem;">
+    <div style="width: 52px; height: 52px; border-radius: 12px; background: #f4f1e8; border: 1px solid rgba(212, 177, 106, 0.55); display: flex; align-items: center; justify-content: center; padding: 6px; flex-shrink: 0;">
+      <img src="/static/logo.png" alt="İÜ Mezun Ağı Logosu" style="width: 100%; height: 100%; object-fit: contain;">
+    </div>
+    <div>
+      <span class="badge" style="background: rgba(212, 177, 106, 0.16); color: #eed6a1; border-color: rgba(212, 177, 106, 0.4); margin-bottom: 0.25rem;">Yönetici Erişimi</span>
+      <h2 style="margin: 0;">Admin Girişi</h2>
+    </div>
+  </div>
+
+  <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+    Bu giriş sayfası yalnızca platform yöneticileri içindir. Mezun veya öğrenci hesabınızla giriş yapmak için ana sayfayı kullanabilirsiniz.
+  </p>
+
+  <form method="POST" action="/admin/login" class="grid">
+    <label class="full">
+      Yönetici E-posta Adresi
+      <input type="email" name="email" value="{{ form.email or '' }}" required placeholder="osman@iu.edu.tr">
+    </label>
+    <label class="full">
+      Yönetici Parolası
+      <input type="password" name="password" required placeholder="••••••">
+    </label>
+    <div class="full actions" style="margin-top: 0.5rem; justify-content: space-between;">
+      <button type="submit" class="btn btn-warning">Yönetim Paneline Gir</button>
+      <a href="/" class="btn btn-light">← Ana Sayfaya Dön</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

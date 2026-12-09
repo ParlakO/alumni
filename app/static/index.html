@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>İstanbul Üniversitesi Mezun Ağı | Tanışma ve Yardımlaşma Platformu</title>
-  <meta name="description" content="İstanbul Üniversitesi mezunlarını bir araya getiren samimi tanışma, dayanışma ve kariyer fırsatları platformu.">
+  <title>İstanbul Üniversitesi Mezun ve Öğrenci Dayanışma Platformu</title>
+  <link rel="icon" type="image/png" href="/static/logo.png">
+  <meta name="description" content="İstanbul Üniversitesi mezunlarını ve öğrencilerini bir araya getiren samimi tanışma, dayanışma ve kariyer fırsatları platformu.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,15 +16,12 @@
   <header class="navbar">
     <div class="nav-container">
       <a href="/" class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-          </svg>
+        <div class="brand-icon">
+          <img src="/static/logo.png" alt="İstanbul Üniversitesi Mezun Ağı Logosu">
         </div>
         <div class="brand-text">
           <span class="brand-title">Mezun Ağı</span>
-          <span class="brand-subtitle">İstanbul Üniversitesi · Tanışma ve Yardımlaşma</span>
+          <span class="brand-subtitle">İstanbul Üniversitesi · Mezun ve Öğrenci Dayanışma</span>
         </div>
       </a>
 
@@ -36,12 +34,15 @@
 
       <div class="nav-actions" id="dynamicNavActions">
         <!-- Guest-only controls -->
-        <button class="btn btn-secondary btn-sm role-guest-only" onclick="openModal('loginModal')">
+        <button class="btn btn-secondary btn-sm role-guest-only" onclick="openWelcomeWithStep('login')">
           Giriş Yap
         </button>
-        <button class="btn btn-primary btn-sm role-guest-only" onclick="openModal('registerModal')">
-          Aramıza Katıl
+        <button class="btn btn-primary btn-sm role-guest-only" onclick="openWelcomeWithStep('dept')">
+          Kayıt Ol
         </button>
+        <a href="/admin/login" class="btn btn-gold btn-sm role-guest-only">
+          Admin Girişi
+        </a>
 
         <!-- Authenticated links -->
         <a href="/me" class="btn btn-secondary btn-sm role-auth-only" style="display:none;">
@@ -78,6 +79,182 @@
 
   <!-- Main Content Layout -->
   <main class="main-wrapper">
+    <!-- ======================================================== -->
+    <!-- CLASSMATES-STYLE OPENING ONBOARDING GATE (GUESTS) -->
+    <!-- ======================================================== -->
+    <section class="welcome-gate role-guest-only" id="welcomeGate">
+      <div class="welcome-inner">
+        <div class="welcome-header">
+          <div class="welcome-logo-wrap">
+            <img src="/static/logo.png" alt="İstanbul Üniversitesi Mezun ve Öğrenci Dayanışma Logosu">
+          </div>
+          <h1 class="welcome-title" id="welcomeMainTitle">
+            İstanbul Üniversitesi Mezun ve Öğrenci Dayanışma Platformuna Hoş Geldin
+          </h1>
+          <p class="welcome-subtitle" id="welcomeMainSubtitle">
+            Aynı sıralardan geçmiş mezunlar ve öğrenciler için samimi bir tanışma, mentorluk ve kariyer yardımlaşma ağı.
+          </p>
+          <div class="welcome-live-pill" id="welcomeLivePill">
+            <span class="pulse-dot"></span>
+            <span id="welcomeLiveSummary">Topluluk verileri yükleniyor...</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: Role Choice (Öğrenci/Mezun Sign In or Sign Up vs Admin Login) -->
+        <div class="welcome-step active" id="welcomeStepRole">
+          <div class="role-choice-grid">
+            <div class="role-choice-card featured">
+              <span class="role-card-kicker">Öğrenci ve Mezun Girişi</span>
+              <h3>Mezun &amp; Öğrenci Topluluğu</h3>
+              <p>
+                Bölümünden arkadaşlarını bul, mezunlarımızdan mentorluk al, staj ve iş fırsatlarını keşfet veya kendi deneyimlerini paylaş.
+              </p>
+              <div class="role-choice-actions">
+                <button type="button" class="btn btn-primary" onclick="showWelcomeStep('dept')">
+                  Yeni Hesap Oluştur (Sign Up)
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="showWelcomeStep('login')">
+                  Zaten Üyeyim · Giriş Yap (Sign In)
+                </button>
+              </div>
+            </div>
+
+            <div class="role-choice-card">
+              <span class="role-card-kicker">Ayrı Yönetim Sayfası</span>
+              <h3>Yönetici (Admin) Girişi</h3>
+              <p>
+                Topluluk üyelerini, duyuruları ve ilanları yönetmek için yönetici hesabınızla özel admin giriş sayfasına ilerleyin.
+              </p>
+              <div class="role-choice-actions">
+                <a href="/admin/login" class="btn btn-gold">
+                  Admin Giriş Sayfasına Git →
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-footer-bar">
+            <span>Önce topluluktaki açık fırsatlara göz atmak ister misin?</span>
+            <button type="button" class="welcome-link-btn" onclick="dismissWelcomeGate()">
+              Açık dayanışma ilanlarını incele →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2A: Classmates-style Department Selector -->
+        <div class="welcome-step" id="welcomeStepDept">
+          <div class="dept-search-wrap">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="welcomeDeptSearch" placeholder="Bölümünü ara (örn: Yönetim Bilişim Sistemleri, Hukuk, Bilgisayar...)" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="dept-picker-grid" id="welcomeDeptGrid">
+            <!-- Populated dynamically from /api/stats -->
+          </div>
+
+          <div class="welcome-footer-bar">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="showWelcomeStep('role')">
+              ← Geri Dön
+            </button>
+            <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+              <span>Zaten hesabın var mı?</span>
+              <button type="button" class="welcome-link-btn" onclick="showWelcomeStep('login')">
+                Giriş Yap
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Registration Form with Selected Department -->
+        <div class="welcome-step" id="welcomeStepRegister">
+          <div class="welcome-form-box">
+            <div class="selected-dept-banner">
+              <div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">Seçtiğin Bölüm</div>
+                <strong id="welcomeChosenDeptName" style="color: #f4f1e8; font-size: 1rem;"></strong>
+                <div id="welcomeChosenDeptCount" style="font-size: 0.8rem; color: #a8e6c5; margin-top: 0.1rem;"></div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="showWelcomeStep('dept')">
+                Bölümü Değiştir
+              </button>
+            </div>
+
+            <form id="welcomeRegisterForm" onsubmit="handleWelcomeRegister(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+              <div class="form-group">
+                <label for="wRegName">Ad Soyad <span class="required">*</span></label>
+                <input type="text" id="wRegName" required minlength="2" placeholder="Örn: Zeynep Aydın">
+              </div>
+              <div class="form-group">
+                <label for="wRegEmail">E-posta Adresi <span class="required">*</span></label>
+                <input type="email" id="wRegEmail" required placeholder="Örn: zeynep@iu.edu.tr">
+              </div>
+              <div class="form-group">
+                <label for="wRegDepartment">Bölüm <span class="required">*</span></label>
+                <input type="text" id="wRegDepartment" required minlength="2" placeholder="Bölümünüz">
+              </div>
+              <div class="form-group">
+                <label for="wRegPassword">Parola (En az 6 karakter) <span class="required">*</span></label>
+                <input type="password" id="wRegPassword" required minlength="6" placeholder="••••••">
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.35rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="showWelcomeStep('dept')">
+                  ← Geri
+                </button>
+                <button type="submit" class="btn btn-primary" id="welcomeRegisterSubmitBtn">
+                  Kaydı Tamamla ve Aramıza Katıl
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- STEP 2B: Student / Alumni Sign In Form -->
+        <div class="welcome-step" id="welcomeStepLogin">
+          <div class="welcome-form-box">
+            <h3 style="margin: 0 0 0.35rem 0; font-size: 1.2rem; color: #f7f4eb;">Öğrenci &amp; Mezun Girişi</h3>
+            <p style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 1.1rem;">
+              Kayıtlı e-posta ve parolanızla topluluğa hemen bağlanın.
+            </p>
+            <form id="welcomeLoginForm" onsubmit="handleWelcomeLogin(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+              <div class="form-group">
+                <label for="wLoginEmail">E-posta Adresiniz <span class="required">*</span></label>
+                <input type="email" id="wLoginEmail" required placeholder="zeynep.aydin@iu.edu.tr">
+              </div>
+              <div class="form-group">
+                <label for="wLoginPassword">Parolanız <span class="required">*</span></label>
+                <input type="password" id="wLoginPassword" required placeholder="••••••">
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0;">
+                Örnek üye hesabı: <code>zeynep.aydin@iu.edu.tr</code> veya <code>ada@iu.edu.tr</code> · Parola: <code>secret123</code>
+              </p>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.35rem;">
+                <div style="display: flex; gap: 0.5rem;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="showWelcomeStep('role')">← Geri</button>
+                  <a href="/forgot-password" class="btn btn-secondary btn-sm">Şifremi Unuttum</a>
+                </div>
+                <button type="submit" class="btn btn-primary" id="welcomeLoginSubmitBtn">
+                  Giriş Yap
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="welcome-footer-bar">
+            <span>Henüz üye değil misin?</span>
+            <button type="button" class="welcome-link-btn" onclick="showWelcomeStep('dept')">
+              Bölümünü seçerek hemen kayıt ol →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Portal Workspace (shown after login or when guest chooses to browse) -->
+    <div id="portalWorkspace" style="display: flex; flex-direction: column; gap: 1.5rem;">
     <!-- Hero Showcase Section -->
     <section class="hero-section">
       <div class="hero-content">
@@ -234,8 +411,9 @@
         </p>
       </div>
       <div style="display: flex; gap: 0.5rem;">
-        <button class="btn btn-secondary btn-sm" onclick="openModal('loginModal')">Giriş Yap</button>
-        <button class="btn btn-primary btn-sm" onclick="openModal('registerModal')">Aramıza Katıl</button>
+        <button class="btn btn-secondary btn-sm" onclick="openWelcomeWithStep('login')">Giriş Yap</button>
+        <button class="btn btn-primary btn-sm" onclick="openWelcomeWithStep('dept')">Bölüm Seç &amp; Katıl</button>
+        <a href="/admin/login" class="btn btn-gold btn-sm">Admin Girişi</a>
       </div>
     </section>
 
@@ -439,6 +617,7 @@
         </div>
       </section>
     </div>
+    </div> <!-- /#portalWorkspace -->
   </main>
 
   <!-- ======================================================== -->

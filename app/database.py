@@ -284,10 +284,129 @@ def seed_database():
             if updated:
                 db.commit()
 
-        # Sync PostgreSQL sequences before potential ADMIN_EMAIL auto-ID insert
+        # Sync PostgreSQL sequences before potential auto-ID inserts
+        sync_postgres_sequences()
+
+        # Populate realistic 50-person Istanbul University solidarity showcase (idempotent)
+        _seed_community_showcase(db)
+
+        # Sync sequences again before potential ADMIN_EMAIL auto-ID insert
         sync_postgres_sequences()
 
         # Promote or create admin defined via ADMIN_EMAIL env var
         _ensure_env_admin(db)
 
     sync_postgres_sequences()
+
+
+def _seed_community_showcase(db) -> None:
+    """
+    Ensures the platform has a realistic 50-person Istanbul University alumni & student
+    community along with solidarity/mentorship/career listings and sample applications.
+    Idempotent: skips any existing email or job title, runs fast with a single bcrypt hash.
+    """
+    from app.auth import hash_password
+    from app.seed_data import COMMUNITY_SHOWCASE_USERS, COMMUNITY_SHOWCASE_JOBS
+
+    existing_emails = {
+        row[0].strip().lower()
+        for row in db.query(UserRecord.email).all()
+        if row and row[0]
+    }
+
+    missing_users = [
+        (name, email, dept)
+        for (name, email, dept) in COMMUNITY_SHOWCASE_USERS
+        if email.strip().lower() not in existing_emails
+    ]
+
+    if missing_users:
+        shared_pw_hash = hash_password("secret123")
+        db.add_all(
+            [
+                UserRecord(
+                    name=name,
+                    email=email.strip().lower(),
+                    department=dept,
+                    password_hash=shared_pw_hash,
+                    role="graduate",
+                )
+                for (name, email, dept) in missing_users
+            ]
+        )
+        db.commit()
+
+    # Map emails to IDs for solidarity job postings
+    email_to_id = {
+        u.email.strip().lower(): u.id
+        for u in db.query(UserRecord.id, UserRecord.email).all()
+    }
+    existing_job_titles = {
+        row[0].strip().lower()
+        for row in db.query(JobPostingRecord.title).all()
+        if row and row[0]
+    }
+
+    new_jobs = []
+    for owner_email, title, company, city, description in COMMUNITY_SHOWCASE_JOBS:
+        if title.strip().lower() in existing_job_titles:
+            continue
+        owner_id = email_to_id.get(owner_email.strip().lower())
+        if owner_id:
+            new_jobs.append(
+                JobPostingRecord(
+                    user_id=owner_id,
+                    title=title,
+                    company=company,
+                    city=city,
+                    description=description,
+                )
+            )
+
+    if new_jobs:
+        db.add_all(new_jobs)
+        db.commit()
+
+    # Seed realistic solidarity applications if community applications are still minimal
+    if db.query(ApplicationRecord).count() < 12:
+        existing_pairs = {
+            (row[0], row[1])
+            for row in db.query(ApplicationRecord.user_id, ApplicationRecord.job_posting_id).all()
+        }
+        all_jobs = db.query(JobPostingRecord).order_by(JobPostingRecord.id.asc()).all()
+        showcase_applicants = [
+            email_to_id.get(e)
+            for e in (
+                "mert.ozturk@iu.edu.tr",
+                "furkan.gunes@iu.edu.tr",
+                "cansu.bulut@iu.edu.tr",
+                "sude.kaya@iu.edu.tr",
+                "beyza.kurt@iu.edu.tr",
+                "aysenur.korkmaz@iu.edu.tr",
+                "nehir.yalcin@iu.edu.tr",
+                "batuhan.isik@iu.edu.tr",
+                "dilara.ozkan@iu.edu.tr",
+                "nisa.altun@iu.edu.tr",
+                "gorkem.avci@iu.edu.tr",
+                "miray.toprak@iu.edu.tr",
+            )
+            if email_to_id.get(e)
+        ]
+        statuses = ["applied", "interview", "accepted", "applied"]
+        new_apps = []
+        for idx, job in enumerate(all_jobs[:12]):
+            if not showcase_applicants:
+                break
+            uid = showcase_applicants[idx % len(showcase_applicants)]
+            if uid != job.user_id and (uid, job.id) not in existing_pairs:
+                existing_pairs.add((uid, job.id))
+                new_apps.append(
+                    ApplicationRecord(
+                        user_id=uid,
+                        job_posting_id=job.id,
+                        status=statuses[idx % len(statuses)],
+                    )
+                )
+        if new_apps:
+            db.add_all(new_apps)
+            db.commit()

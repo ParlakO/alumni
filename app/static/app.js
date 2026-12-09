@@ -1,10 +1,12 @@
-// Alumni Tracking System Frontend Logic (Auth, Roles & Dynamic Navigation)
+// Alumni Tracking System Frontend Logic (Auth, Roles & Classmates Onboarding)
 let allUsers = [];
 let allJobs = [];
 let allApplications = [];
+let allDepartments = [];
 let currentUser = null; // { id, name, email, department, role } or null (guest)
 let currentView = 'table'; // 'table' or 'grid'
 let currentMainTab = 'jobs'; // default public tab: 'jobs'
+let guestBrowsingPortal = false;
 
 function getAuthToken() {
   return localStorage.getItem('alumni_jwt') || '';
@@ -76,9 +78,223 @@ async function loadPublicStats() {
         if (usersEl) usersEl.textContent = data.counts.alumni;
         if (jobsEl) jobsEl.textContent = data.counts.job_postings;
         if (appsEl) appsEl.textContent = data.counts.applications;
+
+        const summaryEl = document.getElementById('welcomeLiveSummary');
+        if (summaryEl) {
+          summaryEl.textContent = `${data.counts.alumni} mezun ve öğrenci · ${data.counts.job_postings} aktif dayanışma ve kariyer fırsatı`;
+        }
+      }
+      if (Array.isArray(data.departments)) {
+        allDepartments = data.departments;
+        renderWelcomeDepartments();
       }
     }
   } catch (_) {}
+}
+
+// ----------------------------------------
+// Classmates-Style Onboarding Wizard
+// ----------------------------------------
+function updateWelcomeGateVisibility() {
+  const gate = document.getElementById('welcomeGate');
+  const workspace = document.getElementById('portalWorkspace');
+  if (!gate || !workspace) return;
+
+  if (currentUser) {
+    gate.style.display = 'none';
+    workspace.style.display = 'flex';
+  } else if (guestBrowsingPortal) {
+    gate.style.display = 'none';
+    workspace.style.display = 'flex';
+  } else {
+    gate.style.display = 'block';
+    workspace.style.display = 'none';
+  }
+}
+
+function dismissWelcomeGate() {
+  guestBrowsingPortal = true;
+  updateWelcomeGateVisibility();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openWelcomeWithStep(step) {
+  guestBrowsingPortal = false;
+  updateWelcomeGateVisibility();
+  showWelcomeStep(step);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showWelcomeStep(step) {
+  const steps = {
+    role: document.getElementById('welcomeStepRole'),
+    dept: document.getElementById('welcomeStepDept'),
+    register: document.getElementById('welcomeStepRegister'),
+    login: document.getElementById('welcomeStepLogin'),
+  };
+  Object.entries(steps).forEach(([key, el]) => {
+    if (el) el.classList.toggle('active', key === step);
+  });
+
+  const titleEl = document.getElementById('welcomeMainTitle');
+  const subEl = document.getElementById('welcomeMainSubtitle');
+  if (titleEl && subEl) {
+    if (step === 'dept') {
+      titleEl.textContent = 'İstanbul Üniversitesi Mezun ve Öğrenci Dayanışma Platformuna Hoş Geldin — Lütfen bölümünü seçer misin?';
+      subEl.textContent = 'Mezun olduğun veya okuduğun bölümü seç; aynı bölümden arkadaşlarınla buluşmak için kaydını hemen oluşturalım.';
+      renderWelcomeDepartments();
+      const searchEl = document.getElementById('welcomeDeptSearch');
+      if (searchEl) {
+        searchEl.value = '';
+        setTimeout(() => searchEl.focus(), 80);
+      }
+    } else if (step === 'register') {
+      titleEl.textContent = 'Aramıza Katılmaya Bir Adım Kaldı';
+      subEl.textContent = 'Kısa bilgilerini doldur; bölümündeki mezun ve öğrencilerle hemen tanışmaya başla.';
+    } else if (step === 'login') {
+      titleEl.textContent = 'Tekrar Hoş Geldin';
+      subEl.textContent = 'Öğrenci veya mezun hesabınla giriş yaparak topluluk portalına devam et.';
+      const emailEl = document.getElementById('wLoginEmail');
+      if (emailEl) setTimeout(() => emailEl.focus(), 80);
+    } else {
+      titleEl.textContent = 'İstanbul Üniversitesi Mezun ve Öğrenci Dayanışma Platformuna Hoş Geldin';
+      subEl.textContent = 'Aynı sıralardan geçmiş mezunlar ve öğrenciler için samimi bir tanışma, mentorluk ve kariyer yardımlaşma ağı.';
+    }
+  }
+}
+
+function renderWelcomeDepartments(filterText = '') {
+  const grid = document.getElementById('welcomeDeptGrid');
+  if (!grid) return;
+
+  const fallbackDepts = [
+    { name: 'Yönetim Bilişim Sistemleri', count: 0 },
+    { name: 'Bilgisayar Mühendisliği', count: 0 },
+    { name: 'Endüstri Mühendisliği', count: 0 },
+    { name: 'İşletme', count: 0 },
+    { name: 'İktisat', count: 0 },
+    { name: 'Hukuk', count: 0 },
+    { name: 'Siyaset Bilimi ve Uluslararası İlişkiler', count: 0 },
+    { name: 'İletişim ve Gazetecilik', count: 0 },
+    { name: 'Psikoloji', count: 0 },
+    { name: 'Veri Bilimi', count: 0 },
+    { name: 'Eczacılık', count: 0 },
+    { name: 'Mimarlık', count: 0 },
+  ];
+  const source = allDepartments.length > 0 ? allDepartments : fallbackDepts;
+  const q = filterText.trim().toLowerCase();
+  const filtered = q
+    ? source.filter(d => d.name.toLowerCase().includes(q))
+    : source;
+
+  grid.innerHTML = '';
+
+  filtered.forEach(dept => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dept-choice-card';
+    const metaText = dept.count > 0
+      ? `${dept.count} mezun ve öğrenci aramızda`
+      : 'Bu bölümden ilk katılan ol';
+    btn.innerHTML = `
+      <span class="dept-choice-name">${escapeHtml(dept.name)}</span>
+      <span class="dept-choice-meta">${escapeHtml(metaText)}</span>
+    `;
+    btn.addEventListener('click', () => selectWelcomeDepartment(dept.name, dept.count));
+    grid.appendChild(btn);
+  });
+
+  if (q && !filtered.some(d => d.name.toLowerCase() === q)) {
+    const customBtn = document.createElement('button');
+    customBtn.type = 'button';
+    customBtn.className = 'dept-choice-card';
+    customBtn.style.borderColor = 'rgba(212, 177, 106, 0.5)';
+    const cleanName = filterText.trim();
+    customBtn.innerHTML = `
+      <span class="dept-choice-name">"${escapeHtml(cleanName)}" ile devam et →</span>
+      <span class="dept-choice-meta">Kendi bölümünü ekleyerek kayıt ol</span>
+    `;
+    customBtn.addEventListener('click', () => selectWelcomeDepartment(cleanName, 0));
+    grid.appendChild(customBtn);
+  }
+}
+
+function selectWelcomeDepartment(deptName, deptCount) {
+  const nameEl = document.getElementById('welcomeChosenDeptName');
+  const countEl = document.getElementById('welcomeChosenDeptCount');
+  const inputEl = document.getElementById('wRegDepartment');
+
+  if (nameEl) nameEl.textContent = deptName;
+  if (countEl) {
+    countEl.textContent = deptCount > 0
+      ? `Bu bölümden ${deptCount} mezun ve öğrenci şu an aramızda.`
+      : 'Bu bölümden topluluğa katılan ilk üyelerimizden biri olacaksın.';
+  }
+  if (inputEl) inputEl.value = deptName;
+
+  showWelcomeStep('register');
+  const regName = document.getElementById('wRegName');
+  if (regName) setTimeout(() => regName.focus(), 80);
+}
+
+async function handleWelcomeRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('wRegName').value.trim();
+  const email = document.getElementById('wRegEmail').value.trim();
+  const department = document.getElementById('wRegDepartment').value.trim();
+  const password = document.getElementById('wRegPassword').value;
+  const btn = document.getElementById('welcomeRegisterSubmitBtn');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, department, password })
+    });
+    const data = await res.json();
+    if (res.status === 201) {
+      setAuthToken(data.token);
+      showToast(`Aramıza hoş geldin, ${data.user.name}.`, 'success');
+      document.getElementById('welcomeRegisterForm').reset();
+      await syncAuthState();
+    } else {
+      showToast(data.detail || data.reason || 'Kayıt tamamlanamadı.', 'error');
+    }
+  } catch (err) {
+    showToast('Sunucu ile bağlantı kurulamadı.', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function handleWelcomeLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('wLoginEmail').value.trim();
+  const password = document.getElementById('wLoginPassword').value;
+  const btn = document.getElementById('welcomeLoginSubmitBtn');
+  btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setAuthToken(data.token);
+      showToast(`Hoş geldin, ${data.user.name}.`, 'success');
+      document.getElementById('welcomeLoginForm').reset();
+      await syncAuthState();
+    } else {
+      showToast(data.error || data.detail || 'E-posta veya parola hatalı.', 'error');
+    }
+  } catch (err) {
+    showToast('Sunucu ile bağlantı kurulamadı.', 'error');
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function applyRoleNavigation() {
@@ -110,6 +326,8 @@ function applyRoleNavigation() {
   } else {
     switchMainTab(currentMainTab);
   }
+
+  updateWelcomeGateVisibility();
 }
 
 async function handleLogin(e) {
@@ -184,15 +402,25 @@ async function handleLogout() {
   } catch (_) {}
   setAuthToken('');
   currentUser = null;
+  guestBrowsingPortal = false;
   showToast('Oturum kapatıldı.', 'info');
   logApiEvent('POST', '/api/logout', '200 OK', 'Çıkış yapıldı');
   await syncAuthState();
+  showWelcomeStep('role');
 }
 
 // ----------------------------------------
 // Event Listeners & UI Toggles
 // ----------------------------------------
 function setupEventListeners() {
+  // Department search inside Classmates-style onboarding
+  const welcomeDeptSearch = document.getElementById('welcomeDeptSearch');
+  if (welcomeDeptSearch) {
+    welcomeDeptSearch.addEventListener('input', (e) => {
+      renderWelcomeDepartments(e.target.value);
+    });
+  }
+
   // Search input for alumni
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
@@ -770,16 +998,24 @@ function renderJobsTable(jobs) {
     const canDelete = isAdmin || (currentUser && currentUser.id === job.user_id);
 
     const tr = document.createElement('tr');
+    const descHtml = job.description
+      ? `<div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; max-width: 380px;">${escapeHtml(job.description)}</div>`
+      : '';
+    const cityHtml = job.city
+      ? `<div style="font-size: 0.76rem; color: var(--text-dim); margin-top: 0.15rem;">${escapeHtml(job.city)}</div>`
+      : '';
     tr.innerHTML = `
       <td><span class="id-badge">#${job.id}</span></td>
       <td>
         <strong style="color: var(--text-main); font-size: 0.95rem;">${escapeHtml(job.title)}</strong>
+        ${descHtml}
       </td>
       <td>
         <span style="color: #e5c98a; font-weight: 600;">${escapeHtml(job.company)}</span>
+        ${cityHtml}
       </td>
       <td>
-        <span class="user-cell" style="cursor: pointer;" onclick="${currentUser ? `inspectUser(${job.user_id})` : `openModal('loginModal')`}">
+        <span class="user-cell" style="cursor: pointer;" onclick="${currentUser ? `inspectUser(${job.user_id})` : `openWelcomeWithStep('login')`}">
           <span style="color: #a8e6c5;">${escapeHtml(ownerName)}</span>
         </span>
       </td>
@@ -799,7 +1035,7 @@ function renderJobsTable(jobs) {
 
 function openAddJobModal() {
   if (!currentUser) {
-    openModal('loginModal');
+    openWelcomeWithStep('login');
     return;
   }
   populateUserDropdown('jobOwnerSelect');

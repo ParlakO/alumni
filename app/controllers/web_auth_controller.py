@@ -50,11 +50,12 @@ def _redirect(url: str) -> RedirectResponse:
 # ===================================================================
 
 @router.get("/register", response_class=HTMLResponse, include_in_schema=False)
-async def register_page(request: Request):
+async def register_page(request: Request, department: Optional[str] = None):
     user = get_current_user_optional(request)
     if user and user.get("role") != "admin":
         return _redirect("/me")
-    return _render(request, "auth/register.html", {"title": "Kayıt Ol (Register)"})
+    form = {"department": department.strip()} if department else {}
+    return _render(request, "auth/register.html", {"title": "Aramıza Katıl", "form": form})
 
 
 @router.post("/register", response_class=HTMLResponse, include_in_schema=False)
@@ -161,6 +162,67 @@ async def login_submit(
     token = create_access_token(user)
     target = next_url if (next_url and next_url.startswith("/")) else ("/admin" if user["role"] == "admin" else "/me")
     resp = _redirect(target)
+    resp.set_cookie(
+        key="access_token",
+        value=token,
+        httponly=True,
+        samesite="lax",
+        max_age=60 * 60 * 24,
+    )
+    return resp
+
+
+@router.get("/admin/login", response_class=HTMLResponse, include_in_schema=False)
+async def admin_login_page(request: Request):
+    user = get_current_user_optional(request)
+    if user:
+        if user.get("role") == "admin":
+            return _redirect("/admin")
+        return _render(
+            request,
+            "auth/admin_login.html",
+            {
+                "title": "Yönetici Girişi",
+                "error": "Şu an mezun/öğrenci hesabıyla oturum açtınız. Yönetici girişi için önce çıkış yapmalısınız.",
+            },
+            status.HTTP_403_FORBIDDEN,
+        )
+    return _render(request, "auth/admin_login.html", {"title": "Yönetici Girişi"})
+
+
+@router.post("/admin/login", response_class=HTMLResponse, include_in_schema=False)
+async def admin_login_submit(
+    request: Request,
+    email: str = Form(""),
+    password: str = Form(""),
+    db: Session = Depends(get_db),
+):
+    user = user_model.authenticate(email, password, db=db)
+    if not user:
+        return _render(
+            request,
+            "auth/admin_login.html",
+            {
+                "title": "Yönetici Girişi",
+                "error": "E-posta veya parola hatalı.",
+                "form": {"email": email},
+            },
+            status.HTTP_401_UNAUTHORIZED,
+        )
+    if user.get("role") != "admin":
+        return _render(
+            request,
+            "auth/admin_login.html",
+            {
+                "title": "Yönetici Girişi",
+                "error": "Bu sayfa yalnızca yönetici hesapları içindir. Lütfen Mezun / Öğrenci girişini kullanın.",
+                "form": {"email": email},
+            },
+            status.HTTP_403_FORBIDDEN,
+        )
+
+    token = create_access_token(user)
+    resp = _redirect("/admin")
     resp.set_cookie(
         key="access_token",
         value=token,

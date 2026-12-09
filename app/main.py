@@ -372,9 +372,10 @@ async def health_check():
 
 @app.get("/api/stats", summary="Live Platform Statistics", tags=["Week 1 - Core & Utilities"])
 async def get_platform_stats():
-    """Returns live platform statistics directly from the database (CI/CD auto-deploy verified endpoint)."""
+    """Returns live platform statistics and department counts directly from the database."""
     from sqlalchemy import text
     from app.database import engine
+    from app.seed_data import IU_DEPARTMENTS
 
     dialect = engine.dialect.name
     db_label = "PostgreSQL" if dialect == "postgresql" else ("SQLite" if dialect == "sqlite" else dialect)
@@ -383,6 +384,23 @@ async def get_platform_stats():
         total_alumni = int(conn.execute(text("SELECT COUNT(*) FROM users")).scalar() or 0)
         total_jobs = int(conn.execute(text("SELECT COUNT(*) FROM job_postings")).scalar() or 0)
         total_applications = int(conn.execute(text("SELECT COUNT(*) FROM applications")).scalar() or 0)
+        dept_rows = conn.execute(
+            text("SELECT department, COUNT(*) as cnt FROM users GROUP BY department ORDER BY cnt DESC")
+        ).fetchall()
+
+    dept_counts_map = {}
+    for row in dept_rows:
+        if row[0]:
+            dept_counts_map[str(row[0]).strip()] = int(row[1])
+
+    departments = []
+    seen = set()
+    for dept_name in IU_DEPARTMENTS:
+        departments.append({"name": dept_name, "count": dept_counts_map.get(dept_name, 0)})
+        seen.add(dept_name)
+    for dept_name, cnt in dept_counts_map.items():
+        if dept_name not in seen:
+            departments.append({"name": dept_name, "count": cnt})
 
     return {
         "status": "ok",
@@ -394,6 +412,7 @@ async def get_platform_stats():
             "job_postings": total_jobs,
             "applications": total_applications,
         },
+        "departments": departments,
     }
 
 
