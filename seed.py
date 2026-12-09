@@ -17,7 +17,8 @@ from app.database import (
     JobPostingRecord,
     ApplicationRecord,
     Base,
-    engine
+    engine,
+    sync_postgres_sequences,
 )
 from app.factory import UserFactory, JobPostingFactory, ApplicationFactory
 
@@ -139,6 +140,7 @@ def seed_database_all(
             "jobs": db.query(JobPostingRecord).count(),
             "applications": db.query(ApplicationRecord).count()
         }
+        sync_postgres_sequences()
         print(f"[SUCCESS] Database seeding complete! Totals: {totals}")
         return totals
 

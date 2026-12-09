@@ -17,7 +17,8 @@ from app.database import Base, DATABASE_URL
 config = context.config
 
 # Dynamically set sqlalchemy.url from app.database / environment
-config.set_main_option("sqlalchemy.url", DATABASE_URL)
+# Escape '%' for configparser interpolation (e.g. URL-encoded passwords)
+config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.

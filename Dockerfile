@@ -28,12 +28,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application source code
 COPY . .
 
-# Expose port 3000 (matching original Express PORT)
+# Ensure logs directory exists and entrypoint script uses LF line endings + executable bit
+RUN mkdir -p /app/logs && sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+
+# Expose default port (Render injects $PORT dynamically at runtime)
 EXPOSE 3000
 
-# Healthcheck configuration
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:3000/api/health || exit 1
+# Healthcheck configuration (honors dynamic $PORT)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD sh -c 'curl -f http://localhost:${PORT:-3000}/api/health || exit 1'
 
-# Start Uvicorn server
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3000"]
+# Run Alembic migrations at start, then launch Uvicorn on 0.0.0.0:$PORT
+CMD ["/app/entrypoint.sh"]

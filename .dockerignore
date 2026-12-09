@@ -10,6 +10,10 @@ ENV/
 .git
 .gitignore
 .dockerignore
+.env
+*.db
+*.sqlite
+logs/*.logs
 *.md
 .idea/
 .vscode/

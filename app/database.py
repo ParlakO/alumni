@@ -1,14 +1,19 @@
 import os
-from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import create_engine, Column, Integer, String, ForeignKey, UniqueConstraint, func, text
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
-# Database URL: default to SQLite in the project directory
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./alumni.db")
+# Database URL: default to SQLite locally, PostgreSQL on Render/CI via DATABASE_URL
+_raw_database_url = os.environ.get("DATABASE_URL", "sqlite:///./alumni.db").strip()
+if _raw_database_url.startswith("postgres://"):
+    DATABASE_URL = _raw_database_url.replace("postgres://", "postgresql://", 1)
+else:
+    DATABASE_URL = _raw_database_url
 
-# SQLite needs connect_args={"check_same_thread": False} for multi-threaded FastAPI
-connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
-
-engine = create_engine(DATABASE_URL, connect_args=connect_args)
+# SQLite needs check_same_thread=False; managed Postgres benefits from pool_pre_ping
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -118,9 +123,67 @@ def get_db():
         db.close()
 
 
+def sync_postgres_sequences() -> None:
+    """Syncs PostgreSQL SERIAL sequences after inserting rows with explicit IDs."""
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as conn:
+        for table in ("users", "job_postings", "applications"):
+            conn.execute(
+                text(
+                    f"SELECT setval("
+                    f"pg_get_serial_sequence('{table}', 'id'), "
+                    f"COALESCE((SELECT MAX(id) FROM {table}), 1), "
+                    f"(SELECT COUNT(*) > 0 FROM {table}))"
+                )
+            )
+
+
+def _ensure_env_admin(db) -> None:
+    """
+    Ensures the admin specified by ADMIN_EMAIL (and optional ADMIN_PASSWORD / ADMIN_NAME)
+    exists with role='admin' when running on a server.
+    """
+    from app.auth import hash_password
+
+    admin_email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+    if not admin_email:
+        return
+
+    env_password = os.environ.get("ADMIN_PASSWORD", "").strip()
+    admin_name = os.environ.get("ADMIN_NAME", "Admin").strip() or "Admin"
+    admin_department = os.environ.get("ADMIN_DEPARTMENT", "Yönetim Bilişim Sistemleri").strip() or "Yönetim Bilişim Sistemleri"
+
+    existing = db.query(UserRecord).filter(func.lower(UserRecord.email) == admin_email).first()
+    if existing:
+        changed = False
+        if existing.role != "admin":
+            existing.role = "admin"
+            changed = True
+        if env_password:
+            existing.password_hash = hash_password(env_password)
+            changed = True
+        elif not existing.password_hash:
+            existing.password_hash = hash_password("admin123")
+            changed = True
+        if changed:
+            db.commit()
+    else:
+        db.add(
+            UserRecord(
+                name=admin_name,
+                email=admin_email,
+                department=admin_department,
+                password_hash=hash_password(env_password or "admin123"),
+                role="admin",
+            )
+        )
+        db.commit()
+
+
 def seed_database():
     """Initializes tables and seeds default records (including admin & graduates with bcrypt passwords)."""
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
     from app.auth import hash_password
 
     Base.metadata.create_all(bind=engine)
@@ -220,3 +283,11 @@ def seed_database():
                 updated = True
             if updated:
                 db.commit()
+
+        # Sync PostgreSQL sequences before potential ADMIN_EMAIL auto-ID insert
+        sync_postgres_sequences()
+
+        # Promote or create admin defined via ADMIN_EMAIL env var
+        _ensure_env_admin(db)
+
+    sync_postgres_sequences()

@@ -297,14 +297,17 @@ async def get_sum(a: int, b: int):
 @app.get("/about", summary="Project Information", tags=["Week 1 - Core & Utilities"])
 async def get_about():
     """[Week 1 & 4 & 5] Returns project metadata and architectural overview."""
+    from app.database import engine
+    dialect = engine.dialect.name
+    storage_label = "PostgreSQL" if dialect == "postgresql" else ("SQLite (alumni.db)" if dialect == "sqlite" else dialect)
     return {
         "project": "Alumni Tracking System",
         "course": "YBSB3001 - Web Programming",
         "institution": "Istanbul University",
         "architecture": "MVC (Model-View-Controller)",
-        "models": "UserModel (SQLAlchemy & SQLite persistent DB)",
-        "storage": "SQLite (alumni.db)",
-        "migrations": "Alembic (revision: 4b4900ce1c26)",
+        "models": f"UserModel (SQLAlchemy & {storage_label} persistent DB)",
+        "storage": storage_label,
+        "migrations": "Alembic (revision: d4e9a2f3c5b1)",
         "controllers": ["UserController (/users)", "ApiUserController (/api/users)"],
         "version": "1.0.0",
         "author": "Osman Parlak"
@@ -314,27 +317,34 @@ async def get_about():
 @app.get("/api/db-status", summary="Database & Migration Status", tags=["Week 1 - Core & Utilities"])
 async def get_db_status():
     """[Week 5] Returns real-time database and migration revision status."""
-    import sqlite3
-    revision = "4b4900ce1c26"
+    from sqlalchemy import text
+    from app.database import engine
+
+    dialect = engine.dialect.name
+    db_label = "PostgreSQL" if dialect == "postgresql" else ("SQLite (alumni.db)" if dialect == "sqlite" else dialect)
+    revision = "d4e9a2f3c5b1"
     db_ok = False
     total_users = 0
+
     try:
-        con = sqlite3.connect("alumni.db")
-        row = con.execute("SELECT version_num FROM alembic_version LIMIT 1;").fetchone()
-        if row:
-            revision = row[0]
-        cnt = con.execute("SELECT count(*) FROM users;").fetchone()
-        if cnt:
-            total_users = cnt[0]
-        con.close()
-        db_ok = True
+        from sqlalchemy import inspect as sa_inspect
+        has_alembic_table = sa_inspect(engine).has_table("alembic_version")
+        with engine.connect() as conn:
+            if has_alembic_table:
+                row = conn.execute(text("SELECT version_num FROM alembic_version LIMIT 1")).fetchone()
+                if row and row[0]:
+                    revision = row[0]
+            cnt = conn.execute(text("SELECT count(*) FROM users")).fetchone()
+            if cnt is not None:
+                total_users = int(cnt[0])
+            db_ok = True
     except Exception:
         pass
 
     return {
         "status": "connected" if db_ok else "error",
-        "database": "SQLite (alumni.db)",
-        "orm": "SQLAlchemy 2.1+",
+        "database": db_label,
+        "orm": "SQLAlchemy 2.0+",
         "migration_tool": "Alembic",
         "current_revision": revision,
         "persistent_storage": True,
@@ -344,7 +354,19 @@ async def get_db_status():
 
 @app.get("/api/health", summary="Health Check", tags=["Week 1 - Core & Utilities"])
 async def health_check():
-    """[Week 1] Health check endpoint returning API status."""
+    """[Week 1] Health check endpoint verifying API and database connectivity."""
+    from fastapi import HTTPException
+    from sqlalchemy import text
+    from app.database import engine
+
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Database health check failed: {exc}",
+        )
     return {"status": "ok", "message": "Alumni System API is healthy and running"}
 
 

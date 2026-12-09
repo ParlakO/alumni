@@ -1,0 +1,107 @@
+name: CI - Build & Health Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    name: Build, Migrate & Health Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 1. Build the Docker image
+        run: docker build -t alumni-app:ci .
+
+      - name: 2. Start PostgreSQL database
+        run: |
+          docker network create ci-net
+          docker run -d \
+            --name ci-db \
+            --network ci-net \
+            -e POSTGRES_USER=alumni \
+            -e POSTGRES_PASSWORD=alumni \
+            -e POSTGRES_DB=alumni \
+            postgres:16-alpine
+
+          echo "Waiting for PostgreSQL to accept connections..."
+          for i in $(seq 1 30); do
+            if docker exec ci-db pg_isready -U alumni -d alumni >/dev/null 2>&1; then
+              echo "PostgreSQL is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "PostgreSQL did not become ready in time."
+          exit 1
+
+      - name: 3. Run the application image (migrate at start + dynamic PORT + ADMIN_EMAIL)
+        run: |
+          docker run -d \
+            --name ci-app \
+            --network ci-net \
+            -p 10000:10000 \
+            -e PORT=10000 \
+            -e ENVIRONMENT=production \
+            -e DATABASE_URL=postgresql://alumni:alumni@ci-db:5432/alumni \
+            -e JWT_SECRET=ci-ephemeral-jwt-secret-key \
+            -e ADMIN_EMAIL=ci-admin@iu.edu.tr \
+            -e ADMIN_PASSWORD=ci-admin-secret \
+            alumni-app:ci
+
+      - name: 4. Verify /api/health returns 200 and PostgreSQL + Admin work
+        run: |
+          echo "Polling http://127.0.0.1:10000/api/health..."
+          status="000"
+          for i in $(seq 1 30); do
+            status=$(curl -s -o /tmp/health.json -w "%{http_code}" http://127.0.0.1:10000/api/health || echo "000")
+            if [ "$status" = "200" ]; then
+              echo "/api/health -> 200 OK:"
+              cat /tmp/health.json
+              echo ""
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$status" != "200" ]; then
+            echo "Health check failed (last HTTP status: $status)"
+            exit 1
+          fi
+
+          echo "Checking /api/db-status..."
+          db_status=$(curl -sf http://127.0.0.1:10000/api/db-status)
+          echo "$db_status"
+          echo "$db_status" | grep -Eq '"status": *"connected"'
+          echo "$db_status" | grep -Eq '"database": *"PostgreSQL"'
+
+          echo "Checking ADMIN_EMAIL login..."
+          login_code=$(curl -s -o /tmp/login.json -w "%{http_code}" \
+            -X POST http://127.0.0.1:10000/api/login \
+            -H "Content-Type: application/json" \
+            -d '{"email":"ci-admin@iu.edu.tr","password":"ci-admin-secret"}')
+          if [ "$login_code" != "200" ]; then
+            echo "Admin login failed with HTTP $login_code:"
+            cat /tmp/login.json
+            exit 1
+          fi
+          grep -Eq '"role": *"admin"' /tmp/login.json
+          echo "All CI gate checks passed!"
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: |
+          echo "=== ci-app logs ==="
+          docker logs ci-app || true
+          echo "=== ci-db logs ==="
+          docker logs ci-db || true
+
+      - name: Cleanup containers
+        if: always()
+        run: |
+          docker rm -f ci-app ci-db >/dev/null 2>&1 || true
+          docker network rm ci-net >/dev/null 2>&1 || true

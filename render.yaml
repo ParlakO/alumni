@@ -1,0 +1,48 @@
+services:
+  - type: web
+    name: alumni-tracking-system
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: alumni-db
+          property: connectionString
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: info
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRE_HOURS
+        value: "24"
+      - key: ADMIN_EMAIL
+        value: osman@iu.edu.tr
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: MAILTRAP_HOST
+        value: sandbox.smtp.mailtrap.io
+      - key: MAILTRAP_PORT
+        value: "2525"
+      - key: MAILTRAP_USER
+        sync: false
+      - key: MAILTRAP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        value: "AlumniTrack <noreply@alumnitrack.iu.edu.tr>"
+      - key: GEMINI_API_KEY
+        sync: false
+
+databases:
+  - name: alumni-db
+    databaseName: alumni
+    user: alumni
+    plan: free
+    region: frankfurt
