@@ -58,7 +58,7 @@ jobs:
           echo "Polling http://127.0.0.1:10000/api/health..."
           status="000"
           for i in $(seq 1 30); do
-            status=$(curl -s -o /tmp/health.json -w "%{http_code}" http://127.0.0.1:10000/api/health || echo "000")
+            status=$(curl -s -o /tmp/health.json -w "%{http_code}" http://127.0.0.1:10000/api/health || true)
             if [ "$status" = "200" ]; then
               echo "/api/health -> 200 OK:"
               cat /tmp/health.json

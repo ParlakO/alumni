@@ -8,7 +8,7 @@ python-multipart>=0.0.9
 # Week 5: Database & Migrations (SQLAlchemy & Alembic)
 sqlalchemy>=2.0.0
 alembic>=1.13.0
-psycopg2-binary>=2.9.9
+psycopg[binary]>=3.2.0
 httpx>=0.28.0
 
 # Week 7+: Authentication & Authorization (bcrypt & JWT)
