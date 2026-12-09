@@ -2,9 +2,9 @@
 {% block content %}
 <div class="card">
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-    <h2>👤 Profil Bilgilerim</h2>
-    <span class="badge" style="{% if user.role == 'admin' %}background: rgba(245,158,11,0.18); color: #fcd34d;{% else %}background: rgba(16,185,129,0.18); color: #6ee7b7;{% endif %}">
-      Rol: {{ user.role }} · ID #{{ user.id }}
+    <h2>Profil Bilgilerim</h2>
+    <span class="badge" style="{% if user.role == 'admin' %}background: rgba(212,177,106,0.18); color: #eed6a1; border-color: rgba(212,177,106,0.4);{% else %}background: rgba(47,163,112,0.18); color: #a8e6c5;{% endif %}">
+      {{ 'Yönetici' if user.role == 'admin' else 'Mezun Üye' }} · #{{ user.id }}
     </span>
   </div>
 
@@ -12,9 +12,9 @@
     <dt>Ad Soyad</dt><dd>{{ user.name }}</dd>
     <dt>E-posta</dt><dd>{{ user.email }}</dd>
     <dt>Bölüm</dt><dd>{{ user.department }}</dd>
-    <dt>Açtığım İlanlar</dt><dd><a href="/my-jobs">{{ jobs_count }} ilan görüntüle →</a></dd>
+    <dt>Paylaştığım Fırsatlar</dt><dd><a href="/my-jobs">{{ jobs_count }} ilanı görüntüle →</a></dd>
     {% if user.role == 'graduate' %}
-    <dt>Başvurularım</dt><dd><a href="/my-applications">{{ apps_count }} başvuru görüntüle →</a></dd>
+    <dt>Başvurularım</dt><dd><a href="/my-applications">{{ apps_count }} başvuruyu görüntüle →</a></dd>
     {% endif %}
   </dl>
 </div>
@@ -22,14 +22,14 @@
 {% if ai_advice %}
 <div class="card">
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
-    <h2>🤖 AI Kariyer Asistanı (External Service #2)</h2>
-    <span class="badge">Provider: {{ ai_advice.provider }} ({{ ai_advice.model }})</span>
+    <h2>Kariyer Rehberi</h2>
+    <span class="badge">Kişisel Öneri</span>
   </div>
-  <p style="color: #e2e8f0; line-height: 1.6; margin-bottom: 1rem;">{{ ai_advice.advice }}</p>
+  <p style="color: var(--text-main); line-height: 1.7; margin-bottom: 1rem;">{{ ai_advice.advice }}</p>
   {% if ai_advice.recommended_jobs %}
   <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
     {% for j in ai_advice.recommended_jobs %}
-      <span class="badge" style="background: rgba(16,185,129,0.14); color: #6ee7b7;">💼 {{ j.title }} @ {{ j.company }}</span>
+      <span class="badge" style="background: rgba(212,177,106,0.14); color: #eed6a1; border-color: rgba(212,177,106,0.35);">{{ j.title }} · {{ j.company }}</span>
     {% endfor %}
   </div>
   {% endif %}
@@ -37,7 +37,7 @@
 {% endif %}
 
 <div class="card">
-  <h2>✏️ Profilimi Güncelle</h2>
+  <h2>Profilimi Güncelle</h2>
   <form method="POST" action="/me" class="grid">
     <label>
       Ad Soyad
@@ -58,7 +58,7 @@
     <div class="full actions">
       <button type="submit" class="btn btn-primary">Değişiklikleri Kaydet</button>
       {% if user.role == 'admin' %}
-        <a href="/admin" class="btn btn-warning">🛡️ Admin Paneline Git</a>
+        <a href="/admin" class="btn btn-warning">Admin Paneline Git</a>
       {% endif %}
     </div>
   </form>

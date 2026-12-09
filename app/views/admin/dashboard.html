@@ -3,33 +3,33 @@
 <!-- System Stats -->
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
   <div class="card" style="margin-bottom: 0; text-align: center;">
-    <div style="color: var(--text-muted); font-size: 0.8rem;">Toplam Kullanıcı</div>
-    <div style="font-size: 1.9rem; font-weight: 800; color: #60a5fa;">{{ stats.total_users }}</div>
+    <div style="color: var(--text-muted); font-size: 0.82rem;">Toplam Üye</div>
+    <div style="font-size: 1.9rem; font-weight: 700; color: #98e3be;">{{ stats.total_users }}</div>
   </div>
   <div class="card" style="margin-bottom: 0; text-align: center;">
-    <div style="color: var(--text-muted); font-size: 0.8rem;">Admin / Graduate</div>
-    <div style="font-size: 1.9rem; font-weight: 800; color: #fbbf24;">{{ stats.admin_count }} / {{ stats.graduate_count }}</div>
+    <div style="color: var(--text-muted); font-size: 0.82rem;">Yönetici / Mezun</div>
+    <div style="font-size: 1.9rem; font-weight: 700; color: #e5c98a;">{{ stats.admin_count }} / {{ stats.graduate_count }}</div>
   </div>
   <div class="card" style="margin-bottom: 0; text-align: center;">
-    <div style="color: var(--text-muted); font-size: 0.8rem;">Aktif İş İlanları</div>
-    <div style="font-size: 1.9rem; font-weight: 800; color: #a78bfa;">{{ stats.total_jobs }}</div>
+    <div style="color: var(--text-muted); font-size: 0.82rem;">Açık Fırsatlar</div>
+    <div style="font-size: 1.9rem; font-weight: 700; color: #b4edd0;">{{ stats.total_jobs }}</div>
   </div>
   <div class="card" style="margin-bottom: 0; text-align: center;">
-    <div style="color: var(--text-muted); font-size: 0.8rem;">Toplam Başvuru</div>
-    <div style="font-size: 1.9rem; font-weight: 800; color: #34d399;">{{ stats.total_applications }}</div>
+    <div style="color: var(--text-muted); font-size: 0.82rem;">Toplam Başvuru</div>
+    <div style="font-size: 1.9rem; font-weight: 700; color: #7fe0b0;">{{ stats.total_applications }}</div>
   </div>
 </div>
 
 <!-- Mail Test & External Services Card (Controller -> Service -> Provider) -->
 <div class="card">
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
-    <h2>📧 Mail Test (Mailtrap.io Integration)</h2>
+    <h2>Mail Test (Mailtrap.io Integration)</h2>
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-      <span class="badge" style="background: rgba(16,185,129,0.15); color: #6ee7b7;">
-        Mail Provider: {{ mail_status.provider if mail_status else 'console-sandbox' }}
+      <span class="badge">
+        E-posta: {{ mail_status.provider if mail_status else 'console-sandbox' }}
       </span>
-      <span class="badge" style="background: rgba(99,102,241,0.18); color: #c7d2fe;">
-        AI Service: {{ ai_status.provider if ai_status else 'local-career-advisor' }}
+      <span class="badge" style="background: rgba(212,177,106,0.16); color: #eed6a1; border-color: rgba(212,177,106,0.35);">
+        Kariyer Rehberi: {{ ai_status.provider if ai_status else 'local-career-advisor' }}
       </span>
     </div>
   </div>
@@ -47,7 +47,7 @@
       <input type="text" name="message" required value="Merhaba! Bu e-posta AlumniTrack Admin Panel Mail Test aracılığıyla gönderilmiştir.">
     </label>
     <div class="full">
-      <button type="submit" class="btn btn-primary">📤 Test E-postası Gönder</button>
+      <button type="submit" class="btn btn-primary">Test E-postası Gönder</button>
     </div>
   </form>
 
@@ -82,7 +82,7 @@
 
 <!-- Users & Roles Management -->
 <div class="card">
-  <h2>🛡️ Kullanıcı ve Rol Yönetimi ({{ users|length }})</h2>
+  <h2>Kullanıcı ve Rol Yönetimi ({{ users|length }})</h2>
   <table>
     <thead>
       <tr>
@@ -126,7 +126,7 @@
 
 <!-- Jobs Management -->
 <div class="card">
-  <h2>💼 İş İlanları Yönetimi ({{ jobs|length }})</h2>
+  <h2>İş İlanları Yönetimi ({{ jobs|length }})</h2>
   <table>
     <thead>
       <tr>
@@ -157,7 +157,7 @@
 
 <!-- Applications Management -->
 <div class="card">
-  <h2>📋 Başvurular Yönetimi ({{ applications|length }})</h2>
+  <h2>Başvurular Yönetimi ({{ applications|length }})</h2>
   <table>
     <thead>
       <tr>

@@ -1,40 +1,40 @@
 {% extends "layout.html" %}
 {% block content %}
 <div class="card">
-  <h2>➕ Yeni İş İlanı Yayınla</h2>
+  <h2>Yeni İş veya Staj Fırsatı Paylaş</h2>
   <form method="POST" action="/my-jobs" class="grid">
     <label>
       Pozisyon Başlığı *
-      <input type="text" name="title" value="{{ form.title or '' }}" required maxlength="120" placeholder="Örn: Junior Backend Developer">
+      <input type="text" name="title" value="{{ form.title or '' }}" required maxlength="120" placeholder="Örn: Yazılım Geliştirme Stajyeri">
     </label>
     <label>
-      Şirket *
-      <input type="text" name="company" value="{{ form.company or '' }}" required maxlength="100" placeholder="Örn: Acme Corp">
+      Kurum / Şirket *
+      <input type="text" name="company" value="{{ form.company or '' }}" required maxlength="100" placeholder="Örn: Teknoloji A.Ş.">
     </label>
     <label>
       Şehir (Opsiyonel)
-      <input type="text" name="city" value="{{ form.city or '' }}" maxlength="100" placeholder="Örn: İstanbul / Remote">
+      <input type="text" name="city" value="{{ form.city or '' }}" maxlength="100" placeholder="Örn: İstanbul / Uzaktan">
     </label>
     <label>
-      Açıklama (Opsiyonel)
-      <input type="text" name="description" value="{{ form.description or '' }}" maxlength="500" placeholder="Kısa iş tanımı">
+      Kısa Açıklama (Opsiyonel)
+      <input type="text" name="description" value="{{ form.description or '' }}" maxlength="500" placeholder="Pozisyon ve beklentiler hakkında kısa bilgi">
     </label>
     <div class="full">
-      <button type="submit" class="btn btn-primary">İlanı Yayınla</button>
+      <button type="submit" class="btn btn-primary">Fırsatı Paylaş</button>
     </div>
   </form>
 </div>
 
 <div class="card">
-  <h2>💼 Yayınladığım İş İlanları ({{ jobs|length }})</h2>
+  <h2>Paylaştığım Fırsatlar ({{ jobs|length }})</h2>
   {% if jobs %}
   <table>
     <thead>
       <tr>
-        <th>ID</th>
+        <th>No</th>
         <th>Pozisyon</th>
-        <th>Şirket & Şehir</th>
-        <th>Başvuranlar</th>
+        <th>Kurum ve Şehir</th>
+        <th>Başvuran Mezunlar</th>
         <th>İşlem</th>
       </tr>
     </thead>
@@ -54,8 +54,8 @@
           {% endif %}
         </td>
         <td>
-          <form method="POST" action="/my-jobs/{{ job.id }}/delete" onsubmit="return confirm('Bu ilan silinsin mi?');">
-            <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.7rem; font-size: 0.78rem;">Sil</button>
+          <form method="POST" action="/my-jobs/{{ job.id }}/delete" onsubmit="return confirm('Bu ilan kaldırılsın mı?');">
+            <button type="submit" class="btn btn-danger" style="padding: 0.35rem 0.7rem; font-size: 0.78rem;">Kaldır</button>
           </form>
         </td>
       </tr>
@@ -63,7 +63,7 @@
     </tbody>
   </table>
   {% else %}
-  <p style="color: var(--text-muted);">Henüz yayınladığınız bir iş ilanı bulunmuyor.</p>
+  <p style="color: var(--text-muted);">Henüz paylaştığınız bir iş veya staj ilanı bulunmuyor.</p>
   {% endif %}
 </div>
 {% endblock %}

@@ -1,67 +1,45 @@
-{# ===================================================================
-   WEEK 4: VIEW - users/edit.html (AlumniTrack Design System)
-     GET /users/{id}/edit -> edit form
-     Two submit buttons:
-       PUT   (POST ?_method=PUT)   -> replace, all fields required
-       PATCH (POST ?_method=PATCH) -> partial, empty fields are ignored
-   =================================================================== #}
 {% extends "layout.html" %}
 {% block content %}
 
 <section class="card" style="max-width: 800px; margin: 0 auto 1.5rem auto;">
-  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem;">
-    <h2 style="margin: 0;">
-      <span>✏️</span> Mezun Bilgilerini Düzenle 
-      <code>#{{ user_id }}</code>
-    </h2>
-    <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.3);">
-      PUT / PATCH Operations
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">Mezun Bilgilerini Düzenle · #{{ user_id }}</h2>
+    <span class="badge" style="background: rgba(212, 177, 106, 0.15); color: #eed6a1; border-color: rgba(212, 177, 106, 0.35);">
+      Profil Güncelleme
     </span>
   </div>
 
-  <!-- Method Guidance Box -->
-  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 1rem 0 1.5rem 0;">
-    <div style="display: flex; gap: 0.6rem; align-items: flex-start;">
-      <span class="badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4);">PUT</span>
-      <span style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;">
-        <strong>Full Replace (Tam Değiştirme):</strong> Tüm alanlar zorunludur. Mevcut kaydın üzerine yazar.
-      </span>
-    </div>
-    <div style="display: flex; gap: 0.6rem; align-items: flex-start;">
-      <span class="badge" style="background: rgba(139, 92, 246, 0.2); color: #c084fc; border-color: rgba(139, 92, 246, 0.4);">PATCH</span>
-      <span style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;">
-        <strong>Partial Update (Kısmi Güncelleme):</strong> Sadece doldurulan alanlar güncellenir, boş bırakılanlar korunur.
-      </span>
-    </div>
-  </div>
+  <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
+    Tüm bilgileri yenileyebilir ya da yalnızca değiştirmek istediğiniz alanları doldurarak kısmi güncelleme yapabilirsiniz.
+  </p>
 
   <form method="post" action="/users/{{ user_id }}?_method=PUT" class="grid" id="editUserForm">
     <label>
       Ad Soyad
-      <input type="text" name="name" id="editNameInput" placeholder="Örn: Ada Lovelace" value="{{ form.name or '' }}">
+      <input type="text" name="name" id="editNameInput" placeholder="Örn: Ada Yılmaz" value="{{ form.name or '' }}">
     </label>
     <label>
-      Kurumsal E-posta
+      E-posta Adresi
       <input type="email" name="email" id="editEmailInput" placeholder="Örn: ada@istanbul.edu.tr" value="{{ form.email or '' }}">
     </label>
     <label class="full">
       Bölüm
-      <input type="text" name="department" id="editDepartmentInput" placeholder="Örn: Bilgisayar Mühendisliği" value="{{ form.department or '' }}">
+      <input type="text" name="department" id="editDepartmentInput" placeholder="Örn: Yönetim Bilişim Sistemleri" value="{{ form.department or '' }}">
     </label>
-    
+
     <div class="actions full" style="margin-top: 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); justify-content: space-between;">
       <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
-        <button type="submit" class="btn btn-warning" id="putUserBtn"
+        <button type="submit" class="btn btn-primary" id="putUserBtn"
                 formaction="/users/{{ user_id }}?_method=PUT">
-          💾 Tam Kaydet (PUT)
+          Tüm Bilgileri Kaydet
         </button>
         <button type="submit" class="btn btn-patch" id="patchUserBtn"
                 formaction="/users/{{ user_id }}?_method=PATCH">
-          ⚡ Kısmi Kaydet (PATCH)
+          Yalnızca Dolu Alanları Güncelle
         </button>
       </div>
       <a class="btn btn-light" href="/users/{{ user_id }}">
-        İptal
+        Vazgeç
       </a>
     </div>
   </form>

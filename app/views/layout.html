@@ -1,56 +1,51 @@
 <!DOCTYPE html>
-<!-- ===================================================================
-     WEEK 4 & 5: VIEW LAYER - layout.html (AlumniTrack Design System)
-     Unified design template compliant with DESIGN.MD & brand.md.
-     All users/* pages, 404, and 500 extend this layout.
-     =================================================================== -->
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ title }} | AlumniTrack Mezun Sistemi</title>
-  <meta name="description" content="İstanbul Üniversitesi Mezun Takip Sistemi - MVC View Katmanı">
-  
-  <!-- Typography (DESIGN.MD standard) -->
+  <title>{{ title }} | İstanbul Üniversitesi Mezun Ağı</title>
+  <meta name="description" content="İstanbul Üniversitesi Mezun Tanışma ve Yardımlaşma Platformu">
+
+  <!-- Classic Serif Typography (Century Schoolbook + webfont fallback) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg-main: #090d16;
-      --bg-card: rgba(17, 24, 39, 0.85);
-      --bg-card-hover: rgba(26, 36, 56, 0.95);
-      --bg-surface: #131c2e;
-      --bg-input: #0c121e;
+      --bg-main: #071510;
+      --bg-card: rgba(13, 35, 26, 0.86);
+      --bg-card-hover: rgba(19, 49, 37, 0.95);
+      --bg-surface: #102a20;
+      --bg-input: #091c15;
 
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-focus: #6366f1;
-      --border-hover: rgba(255, 255, 255, 0.16);
+      --border-subtle: rgba(186, 222, 202, 0.12);
+      --border-focus: #34a06d;
+      --border-hover: rgba(186, 222, 202, 0.26);
 
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --text-main: #f4f1e8;
+      --text-muted: #a9c4b5;
+      --text-dim: #719482;
 
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-glow: rgba(79, 70, 229, 0.35);
+      --primary: #1f7a53;
+      --primary-hover: #186243;
+      --primary-light: #2fa370;
+      --primary-glow: rgba(31, 122, 83, 0.38);
 
-      --color-blue: #3b82f6;
-      --color-purple: #8b5cf6;
-      --color-emerald: #10b981;
-      --color-amber: #f59e0b;
-      --color-rose: #ef4444;
+      --color-gold: #d4b16a;
+      --color-emerald: #2ea370;
+      --color-amber: #c9973e;
+      --color-rose: #c94646;
 
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
       --radius-xl: 20px;
 
-      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --font-main: 'Century Schoolbook', 'New Century Schoolbook', 'Libre Baskerville', 'Source Serif 4', Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+      --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.52), 0 0 1px 1px rgba(186, 222, 202, 0.06);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -62,10 +57,11 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      background-image: 
-        radial-gradient(at 10% 15%, rgba(79, 70, 229, 0.15) 0px, transparent 40%),
-        radial-gradient(at 90% 85%, rgba(6, 182, 212, 0.1) 0px, transparent 45%),
-        radial-gradient(at 50% 50%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+      line-height: 1.6;
+      background-image:
+        radial-gradient(at 10% 18%, rgba(31, 122, 83, 0.22) 0px, transparent 42%),
+        radial-gradient(at 88% 82%, rgba(212, 177, 106, 0.10) 0px, transparent 46%),
+        radial-gradient(at 50% 48%, rgba(16, 85, 58, 0.14) 0px, transparent 52%);
       background-attachment: fixed;
       -webkit-font-smoothing: antialiased;
       padding: 0;
@@ -73,7 +69,7 @@
 
     /* Top Navigation */
     .mvc-navbar {
-      background: rgba(9, 13, 22, 0.85);
+      background: rgba(7, 21, 16, 0.86);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle);
@@ -84,7 +80,7 @@
     }
 
     .nav-inner {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -102,43 +98,44 @@
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      background: linear-gradient(135deg, var(--primary), #8b5cf6);
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), #124d34);
+      border: 1px solid rgba(212, 177, 106, 0.35);
       border-radius: var(--radius-md);
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 12px var(--primary-glow);
-      font-size: 1.2rem;
+      color: #f4f1e8;
     }
 
     .brand-text h1 {
       font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(to right, #ffffff, #cbd5e1);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: linear-gradient(to right, #f7f3e8, #d8e6dc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin: 0;
     }
 
     .brand-text span {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
-      font-weight: 500;
+      font-weight: 400;
     }
 
     .nav-badges {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
       flex-wrap: wrap;
     }
 
     /* Container */
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 2rem 1.5rem;
       flex: 1;
@@ -157,10 +154,10 @@
     }
 
     .page-title {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f7f4eb;
       display: flex;
       align-items: center;
       gap: 0.6rem;
@@ -168,8 +165,8 @@
 
     .subtitle {
       color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-top: 0.35rem;
+      font-size: 0.92rem;
+      margin-top: 0.3rem;
     }
 
     /* Cards */
@@ -186,17 +183,17 @@
     }
 
     .card:hover {
-      border-color: rgba(99, 102, 241, 0.25);
+      border-color: rgba(212, 177, 106, 0.28);
     }
 
     .card h2 {
       font-size: 1.2rem;
       font-weight: 700;
-      color: #ffffff;
+      color: #f7f4eb;
       margin-bottom: 1rem;
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     /* Tables */
@@ -216,24 +213,24 @@
     }
 
     th {
-      background: rgba(15, 23, 42, 0.75);
-      color: var(--text-muted);
-      font-size: 0.8rem;
+      background: rgba(7, 21, 16, 0.58);
+      color: #c8b68c;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     td {
-      background: rgba(17, 24, 39, 0.45);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-      color: #e2e8f0;
+      background: rgba(13, 35, 26, 0.45);
+      border-bottom: 1px solid rgba(186, 222, 202, 0.06);
+      color: #e9e6dc;
       font-size: 0.92rem;
     }
 
     tr:last-child td { border-bottom: none; }
-    tbody tr:hover td { background: rgba(99, 102, 241, 0.06); }
+    tbody tr:hover td { background: rgba(88, 185, 140, 0.07); }
 
     /* Forms */
     form.grid {
@@ -245,27 +242,27 @@
     label {
       display: flex;
       flex-direction: column;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text-muted);
       gap: 0.4rem;
     }
 
-    input {
+    input, select {
       padding: 0.7rem 0.9rem;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-subtle);
       background: var(--bg-input);
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       transition: all 0.2s ease;
     }
 
-    input:focus {
+    input:focus, select:focus {
       outline: none;
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+      box-shadow: 0 0 0 3px rgba(52, 160, 109, 0.24);
     }
 
     /* Buttons */
@@ -274,7 +271,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.45rem;
-      padding: 0.6rem 1.15rem;
+      padding: 0.58rem 1.12rem;
       border: 1px solid transparent;
       border-radius: var(--radius-sm);
       font-weight: 600;
@@ -287,44 +284,45 @@
 
     .btn:hover {
       transform: translateY(-1px);
+      text-decoration: none;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #6366f1);
-      color: #ffffff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #f8f6ef;
       box-shadow: 0 4px 14px var(--primary-glow);
     }
 
     .btn-primary:hover {
-      filter: brightness(1.1);
+      filter: brightness(1.08);
     }
 
     .btn-warning {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+      background: linear-gradient(135deg, #a67d34, #c99a49);
+      color: #fffdf7;
+      box-shadow: 0 4px 12px rgba(201, 154, 73, 0.25);
     }
 
     .btn-patch {
-      background: linear-gradient(135deg, #7c3aed, #8b5cf6);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+      background: linear-gradient(135deg, #276e52, #388e6b);
+      color: #f8f6ef;
+      box-shadow: 0 4px 12px rgba(56, 142, 107, 0.25);
     }
 
     .btn-danger {
-      background: linear-gradient(135deg, #dc2626, #ef4444);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+      background: linear-gradient(135deg, #a63434, #c94646);
+      color: #fdf7f7;
+      box-shadow: 0 4px 12px rgba(201, 70, 70, 0.25);
     }
 
     .btn-light {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(244, 241, 232, 0.06);
       border-color: var(--border-subtle);
       color: var(--text-main);
     }
 
     .btn-light:hover {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(244, 241, 232, 0.12);
       border-color: var(--border-hover);
     }
 
@@ -337,34 +335,33 @@
       padding: 0.9rem 1.25rem;
       border-radius: var(--radius-md);
       margin-bottom: 1.25rem;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       display: flex;
       align-items: center;
       gap: 0.75rem;
     }
 
     .alert-error {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      background: rgba(217, 93, 93, 0.14);
+      border: 1px solid rgba(217, 93, 93, 0.36);
+      color: #f4b2b2;
     }
 
     .alert-success {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #6ee7b7;
+      background: rgba(46, 163, 112, 0.14);
+      border: 1px solid rgba(88, 185, 140, 0.36);
+      color: #a8e6c5;
     }
 
     /* Badges & Code */
     .badge {
-      background: rgba(99, 102, 241, 0.15);
-      color: #c7d2fe;
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      padding: 0.25rem 0.65rem;
+      background: rgba(47, 163, 112, 0.16);
+      color: #b4edd0;
+      border: 1px solid rgba(88, 185, 140, 0.3);
+      padding: 0.24rem 0.68rem;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
-      font-family: var(--font-mono);
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
@@ -372,29 +369,29 @@
 
     code {
       font-family: var(--font-mono);
-      color: #fbbf24;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 0.15rem 0.45rem;
+      color: #e5c98a;
+      background: rgba(7, 21, 16, 0.52);
+      padding: 0.14rem 0.42rem;
       border-radius: 4px;
       font-size: 0.85em;
     }
 
     a {
-      color: #818cf8;
+      color: #98e3be;
       text-decoration: none;
       transition: color 0.2s;
     }
 
     a:hover {
-      color: #a5b4fc;
+      color: #e5c98a;
       text-decoration: underline;
     }
 
     dl {
       display: grid;
-      grid-template-columns: 160px 1fr;
+      grid-template-columns: 170px 1fr;
       gap: 0.85rem;
-      background: rgba(15, 23, 42, 0.5);
+      background: rgba(7, 21, 16, 0.46);
       padding: 1.25rem;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
@@ -408,7 +405,7 @@
     }
 
     dd {
-      color: #f8fafc;
+      color: #f4f1e8;
       font-size: 0.95rem;
     }
 
@@ -416,7 +413,7 @@
     .mvc-footer {
       border-top: 1px solid var(--border-subtle);
       padding: 1.5rem;
-      background: rgba(9, 13, 22, 0.85);
+      background: rgba(7, 21, 16, 0.86);
       margin-top: auto;
       text-align: center;
       font-size: 0.85rem;
@@ -443,54 +440,38 @@
   <header class="mvc-navbar">
     <div class="nav-inner">
       <a href="/" class="brand-link">
-        <div class="brand-icon">🎓</div>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+        </div>
         <div class="brand-text">
-          <h1>AlumniTrack</h1>
-          <span>İstanbul Üniversitesi Mezun Sistemi</span>
+          <h1>Mezun Ağı</h1>
+          <span>İstanbul Üniversitesi · Tanışma ve Yardımlaşma</span>
         </div>
       </a>
       {% set nav_user = current_user if current_user is defined and current_user else request.state.user if request is defined and request.state is defined and request.state.user is defined else None %}
       <div class="nav-badges">
-        <a href="/" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-          🏠 Portal
-        </a>
+        <a href="/" class="btn btn-light" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Ana Sayfa</a>
         {% if nav_user %}
-          <a href="/users" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-            🎓 Mezunlar
-          </a>
-          <a href="/me" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-            👤 Profilim
-          </a>
+          <a href="/users" class="btn btn-light" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Mezun Rehberi</a>
+          <a href="/me" class="btn btn-light" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Profilim</a>
           {% if nav_user.role == 'graduate' %}
-            <a href="/my-jobs" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-              💼 İlanlarım
-            </a>
-            <a href="/my-applications" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-              📋 Başvurularım
-            </a>
+            <a href="/my-jobs" class="btn btn-light" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">İlanlarım</a>
+            <a href="/my-applications" class="btn btn-light" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Başvurularım</a>
           {% endif %}
           {% if nav_user.role == 'admin' %}
-            <a href="/admin" class="btn btn-warning" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-              🛡️ Admin Paneli
-            </a>
+            <a href="/admin" class="btn btn-warning" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Admin Paneli</a>
           {% endif %}
-          <span class="badge" style="{% if nav_user.role == 'admin' %}background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4);{% else %}background: rgba(16, 185, 129, 0.12); color: #34d399; border-color: rgba(16, 185, 129, 0.3);{% endif %}">
-            {{ nav_user.name }} ({{ nav_user.role }})
+          <span class="badge" style="{% if nav_user.role == 'admin' %}background: rgba(212, 177, 106, 0.16); color: #eed6a1; border-color: rgba(212, 177, 106, 0.4);{% else %}background: rgba(47, 163, 112, 0.14); color: #a8e6c5; border-color: rgba(88, 185, 140, 0.32);{% endif %}">
+            {{ nav_user.name }}
           </span>
-          <a href="/logout" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-            Çıkış
-          </a>
+          <a href="/logout" class="btn btn-danger" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Çıkış</a>
         {% else %}
-          <a href="/login" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-            🔑 Giriş Yap
-          </a>
-          <a href="/register" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-            ✨ Kayıt Ol
-          </a>
+          <a href="/login" class="btn btn-light" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Giriş Yap</a>
+          <a href="/register" class="btn btn-primary" style="padding: 0.4rem 0.85rem; font-size: 0.82rem;">Aramıza Katıl</a>
         {% endif %}
-        <a href="/docs" target="_blank" class="btn btn-light" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
-          ⚡ Swagger
-        </a>
       </div>
     </div>
   </header>
@@ -499,28 +480,28 @@
   <main class="container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">🎓 {{ title }}</h1>
-        <p class="subtitle">Week 4 &amp; 5 · MVC View Layer · SQLAlchemy + Alembic Persistent Storage</p>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="subtitle">İstanbul Üniversitesi Mezun Tanışma, Dayanışma ve Kariyer Platformu</p>
       </div>
     </div>
 
-    {% if error %}<div class="alert alert-error" id="errorAlert">⚠️ {{ error }}</div>{% endif %}
-    {% if success %}<div class="alert alert-success" id="successAlert">✅ {{ success }}</div>{% endif %}
+    {% if error %}<div class="alert alert-error" id="errorAlert">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success" id="successAlert">{{ success }}</div>{% endif %}
 
     {% block content %}{% endblock %}
   </main>
 
   <footer class="mvc-footer">
     <div class="footer-nav">
-      <a href="/users">Mezun Listesi (/users)</a>
-      <span>•</span>
-      <a href="/">Ana Sayfa Portal</a>
-      <span>•</span>
-      <a href="/docs" target="_blank">Swagger API</a>
-      <span>•</span>
-      <a href="/api/users" target="_blank">JSON API (/api/users)</a>
+      <a href="/">Ana Sayfa</a>
+      <span>·</span>
+      <a href="/users">Mezun Rehberi</a>
+      <span>·</span>
+      <a href="/me">Profilim</a>
+      <span>·</span>
+      <a href="/docs" target="_blank">API Dokümantasyonu</a>
     </div>
-    <p>© 2026 İstanbul Üniversitesi · YBSB3001 Web Programlama</p>
+    <p>© 2026 İstanbul Üniversitesi Mezun Ağı · Tanışma ve Yardımlaşma Platformu</p>
   </footer>
 </body>
 </html>

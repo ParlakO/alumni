@@ -3,78 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Üniversite Mezun Takip Sistemi | Alumni, Jobs & Applications Portal</title>
-  <meta name="description" content="Üniversite mezunları, iş ilanları ve başvurular için modern, hızlı ve RESTful API entegrasyonlu takip sistemi portalı.">
+  <title>İstanbul Üniversitesi Mezun Ağı | Tanışma ve Yardımlaşma Platformu</title>
+  <meta name="description" content="İstanbul Üniversitesi mezunlarını bir araya getiren samimi tanışma, dayanışma ve kariyer fırsatları platformu.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <!-- Header / Navigation -->
   <header class="navbar">
     <div class="nav-container">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <a href="/" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
             <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">AlumniTrack</span>
-          <span class="brand-subtitle">Mezun, İlan & Başvuru Portalı</span>
+          <span class="brand-title">Mezun Ağı</span>
+          <span class="brand-subtitle">İstanbul Üniversitesi · Tanışma ve Yardımlaşma</span>
         </div>
-      </div>
+      </a>
 
       <div class="nav-center">
-        <div class="health-indicator" id="healthIndicator" title="API Durumu">
+        <div class="health-indicator" id="healthIndicator" title="Platform Durumu">
           <span class="pulse-dot"></span>
-          <span class="health-text" id="healthStatusText">Bağlantı kuruluyor...</span>
+          <span class="health-text" id="healthStatusText">Bağlanıyor...</span>
         </div>
       </div>
 
       <div class="nav-actions" id="dynamicNavActions">
-        <a href="/docs" target="_blank" class="btn btn-secondary btn-sm" id="swaggerDocsBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-          Swagger API
-        </a>
         <!-- Guest-only controls -->
         <button class="btn btn-secondary btn-sm role-guest-only" onclick="openModal('loginModal')">
-          🔑 Giriş Yap
+          Giriş Yap
         </button>
         <button class="btn btn-primary btn-sm role-guest-only" onclick="openModal('registerModal')">
-          ✨ Kayıt Ol
+          Aramıza Katıl
         </button>
-        <!-- Graduate-only links -->
+
+        <!-- Authenticated links -->
         <a href="/me" class="btn btn-secondary btn-sm role-auth-only" style="display:none;">
-          👤 Profilim
+          Profilim
         </a>
         <a href="/my-jobs" class="btn btn-secondary btn-sm role-graduate-only" style="display:none;">
-          💼 İlanlarım
+          İlanlarım
         </a>
         <a href="/my-applications" class="btn btn-secondary btn-sm role-graduate-only" style="display:none;">
-          📋 Başvurularım
+          Başvurularım
         </a>
+
         <!-- Admin-only links -->
-        <a href="/admin" class="btn btn-secondary btn-sm role-admin-only" style="display:none; background: rgba(245, 158, 11, 0.18); border-color: #f59e0b; color: #fde68a; font-weight: 700;">
-          🛡️ Admin Paneli
+        <a href="/admin" class="btn btn-gold btn-sm role-admin-only" style="display:none;">
+          Admin Paneli
         </a>
-        <button class="btn btn-secondary btn-sm role-admin-only" id="seedDataBtn" style="display:none; background: rgba(16, 185, 129, 0.15); border-color: #10b981; color: #a7f3d0; font-weight: 600;" title="Veritabanına mezun, iş ilanı ve başvuru tohum verisi ekler">
-          🌱 Tohumla
+        <button class="btn btn-secondary btn-sm role-admin-only" id="seedDataBtn" style="display:none;" title="Topluluğa örnek mezun, ilan ve başvuru kayıtları ekler">
+          Örnek Veri Ekle
         </button>
+
         <button class="btn btn-secondary btn-sm role-auth-only" id="openAddJobNavBtn" style="display:none;" onclick="openAddJobModal()">
-          💼 + Yeni İlan
+          + İlan Paylaş
         </button>
         <button class="btn btn-primary btn-sm role-admin-only" id="openAddModalBtn" style="display:none;">
-          + Yeni Mezun
+          + Üye Ekle
         </button>
-        <span class="badge role-auth-only" id="navUserBadge" style="display:none; background: rgba(99, 102, 241, 0.2); color: #e0e7ff; border: 1px solid rgba(99, 102, 241, 0.4); padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.78rem;"></span>
+        <span class="badge role-auth-only" id="navUserBadge" style="display:none;"></span>
         <button class="btn btn-danger btn-sm role-auth-only" id="logoutBtn" style="display:none;" onclick="handleLogout()">
           Çıkış
         </button>
@@ -88,35 +82,47 @@
     <section class="hero-section">
       <div class="hero-content">
         <div class="hero-badge">
-          <span class="badge-icon">🏛️</span>
-          <span>İstanbul Üniversitesi &bull; YBSB3001</span>
-          <span class="badge-tag">v1.0.0</span>
+          <span>İstanbul Üniversitesi Mezun Topluluğu</span>
         </div>
-        <h1 class="hero-title">Mezun Bilgi &amp; <span class="gradient-text">Kariyer Ekosistemi</span></h1>
+        <h1 class="hero-title">Aynı Kampüsten, <span class="gradient-text">Ortak Bir Geleceğe</span></h1>
         <p class="hero-description">
-          İstanbul Üniversitesi mezunlarını, kariyer fırsatlarını ve iş başvurularını birbirine bağlayan; 
-          ilişkisel veri mimarisi (1:N &amp; N:M), Alembic şema versiyonlama ve RESTful MVC ile donatılmış yeni nesil takip portalı.
+          İstanbul Üniversitesi mezunlarını bir araya getiren samimi tanışma ve yardımlaşma platformu.
+          Yeni mezunlara yol gösterin, ekibinizdeki iş ve staj fırsatlarını paylaşın, yıllar sonra bile kampüs bağınızı canlı tutun.
         </p>
         <div class="hero-meta-pills">
-          <span class="meta-pill"><span class="pill-dot green"></span> RESTful MVC Architecture</span>
-          <span class="meta-pill"><span class="pill-dot blue"></span> SQLite + SQLAlchemy ORM</span>
-          <span class="meta-pill"><span class="pill-dot purple"></span> Alembic Migrations</span>
-          <span class="meta-pill"><span class="pill-dot amber"></span> RESTRICT Integrity</span>
+          <span class="meta-pill"><span class="pill-dot green"></span> Mezun Dayanışması</span>
+          <span class="meta-pill"><span class="pill-dot gold"></span> İş &amp; Staj Fırsatları</span>
+          <span class="meta-pill"><span class="pill-dot sage"></span> Bölümler Arası İletişim</span>
+          <span class="meta-pill"><span class="pill-dot moss"></span> Kariyer Rehberliği</span>
         </div>
       </div>
+
       <div class="hero-quick-actions">
-        <a href="/docs" target="_blank" class="hero-action-card">
-          <div class="action-icon">⚡</div>
+        <a href="/users" class="hero-action-card">
+          <div class="action-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
           <div class="action-info">
-            <strong>API Dokümantasyonu</strong>
-            <span>İnteraktif Swagger UI (/docs)</span>
+            <strong>Mezun Rehberi</strong>
+            <span>Mezun arkadaşlarımızı tanıyın ve ulaşın</span>
           </div>
         </a>
-        <a href="/users" class="hero-action-card">
-          <div class="action-icon">🌐</div>
+        <a href="/me" class="hero-action-card">
+          <div class="action-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
           <div class="action-info">
-            <strong>MVC View Arayüzü</strong>
-            <span>Jinja2 Tabanlı Sayfa (/users)</span>
+            <strong>Profilim &amp; Kariyer Rehberi</strong>
+            <span>Size özel öneriler ve başvurularınız</span>
           </div>
         </a>
       </div>
@@ -125,8 +131,8 @@
     <!-- Stats Bar -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon-wrapper icon-blue">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="stat-icon-wrapper icon-emerald">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="9" cy="7" r="4"></circle>
             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -134,109 +140,107 @@
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Kayıtlı Mezun Sayısı</span>
+          <span class="stat-label">Topluluktaki Mezunlar</span>
           <h2 class="stat-value" id="statTotalUsers">0</h2>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon-wrapper icon-purple">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="stat-icon-wrapper icon-gold">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
             <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Aktif İş İlanları (1:N)</span>
+          <span class="stat-label">Açık İş &amp; Staj Fırsatları</span>
           <h2 class="stat-value" id="statTotalJobs">0</h2>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon-wrapper icon-emerald">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="stat-icon-wrapper icon-sage">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
             <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Yapılan Başvurular (N:M)</span>
+          <span class="stat-label">Kurulan Başvuru Bağları</span>
           <h2 class="stat-value stat-highlight" id="statTotalApps">0</h2>
         </div>
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon-wrapper icon-amber">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="2" y1="12" x2="22" y2="12"></line>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"></path>
+        <div class="stat-icon-wrapper icon-moss">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
         </div>
         <div class="stat-content">
-          <span class="stat-label">Mimari / Altyapı</span>
-          <h2 class="stat-value" style="font-size: 1.15rem;">FastAPI + SQLAlchemy</h2>
+          <span class="stat-label">Ortak Değerimiz</span>
+          <h2 class="stat-value" style="font-size: 1.15rem;">Dayanışma &amp; Destek</h2>
         </div>
       </div>
     </section>
 
-    <!-- Week 5 & 6 Relational Architecture Banner -->
-    <section class="card" style="background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%); border: 1px solid #059669; border-radius: 12px; padding: 1.1rem 1.4rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: 0 4px 20px rgba(5, 150, 105, 0.15);">
-      <div style="display: flex; align-items: center; gap: 1rem;">
-        <div style="background: rgba(16, 185, 129, 0.18); border: 1px solid #10b981; border-radius: 10px; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem;">
-          🔗
+    <!-- Warm Community Callout Banner -->
+    <section class="community-banner">
+      <div class="community-banner-left">
+        <div class="community-banner-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <line x1="19" y1="8" x2="19" y2="14"></line>
+            <line x1="22" y1="11" x2="16" y2="11"></line>
+          </svg>
         </div>
         <div>
-          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
-            <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc; font-weight: 700;">İlişkisel Veri Modeli (Week 6 - Relational & Advanced Routing)</h3>
-            <span style="background: #10b981; color: #022c22; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px;">1:N & N:M AKTİF</span>
-          </div>
-          <p style="margin: 0.35rem 0 0 0; font-size: 0.88rem; color: #cbd5e1;">
-            <strong>Tablolar:</strong> <code>users</code> ◄──(1:N)── <code>job_postings</code> ◄──(N:M via <code>applications</code>) &nbsp;|&nbsp; 
-            <strong>Silme Kuralı:</strong> <code style="color: #fde047;">RESTRICT</code> &nbsp;|&nbsp;
-            <strong>Alembic:</strong> <code id="alembicRevBadge" style="background: #1e293b; color: #fbbf24; padding: 0.15rem 0.45rem; border-radius: 4px; border: 1px solid #475569;">8f1c4e2a3b5d</code>
+          <h3>Bir mezun arkadaşınıza yeni bir kapı açın</h3>
+          <p>
+            Ekibinizde açık bir pozisyon, staj veya mentorluk fırsatı varsa paylaşın; aynı sıralardan geçmiş arkadaşlarımız kariyer yolculuğunda yalnız kalmasın.
           </p>
         </div>
       </div>
-      <div style="display: flex; gap: 0.6rem; align-items: center;">
-        <a href="/users" class="btn btn-secondary btn-sm" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); font-weight: 600;">
-          🌐 MVC Sayfası (/users)
-        </a>
-        <a href="/api/db-status" target="_blank" class="btn btn-secondary btn-sm" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); font-weight: 600;">
-          📊 DB JSON (/api/db-status)
+      <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+        <button class="btn btn-primary btn-sm" onclick="openAddJobModal()">
+          Fırsat Paylaş
+        </button>
+        <a href="/users" class="btn btn-secondary btn-sm">
+          Mezunları Tanı
         </a>
       </div>
     </section>
 
-    <!-- Navigation Tabs (Dynamic Role-Based Multi-Entity Switcher) -->
+    <!-- Navigation Tabs -->
     <div class="tabs-nav">
       <button class="tab-btn active" id="tabBtnJobs" onclick="switchMainTab('jobs')">
-        💼 İş İlanları (Job Postings) <span class="tab-counter" id="tabCounterJobs">0</span>
+        İş &amp; Staj Fırsatları <span class="tab-counter" id="tabCounterJobs">0</span>
       </button>
       <button class="tab-btn role-auth-only" id="tabBtnAlumni" style="display:none;" onclick="switchMainTab('alumni')">
-        🎓 Mezunlar (Alumni) <span class="tab-counter" id="tabCounterAlumni">0</span>
+        Mezunlarımız <span class="tab-counter" id="tabCounterAlumni">0</span>
       </button>
       <button class="tab-btn role-auth-only" id="tabBtnApps" style="display:none;" onclick="switchMainTab('applications')">
-        📋 Başvurular (Applications) <span class="tab-counter" id="tabCounterApps">0</span>
+        Başvurular <span class="tab-counter" id="tabCounterApps">0</span>
       </button>
     </div>
 
     <!-- Guest Info Banner -->
-    <section id="guestAuthBanner" class="card role-guest-only" style="background: rgba(79, 70, 229, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <section id="guestAuthBanner" class="guest-banner role-guest-only">
       <div>
-        <strong style="color: #e0e7ff;">🔒 Misafir (Guest) Modundasınız</strong>
-        <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #cbd5e1;">
-          Açık iş ilanlarını inceleyebilirsiniz. Mezun dizinini görmek, ilan açmak veya başvurmak için giriş yapın ya da kayıt olun.
+        <strong>Mezun Topluluğuna Hoş Geldiniz</strong>
+        <p>
+          Açık iş ve staj fırsatlarına göz atabilirsiniz. Mezun arkadaşlarımızla tanışmak, ilan paylaşmak veya başvuru yapmak için giriş yapın ya da aramıza katılın.
         </p>
       </div>
       <div style="display: flex; gap: 0.5rem;">
-        <button class="btn btn-secondary btn-sm" onclick="openModal('loginModal')">🔑 Giriş Yap</button>
-        <button class="btn btn-primary btn-sm" onclick="openModal('registerModal')">✨ Kayıt Ol</button>
+        <button class="btn btn-secondary btn-sm" onclick="openModal('loginModal')">Giriş Yap</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('registerModal')">Aramıza Katıl</button>
       </div>
     </section>
 
     <!-- ======================================================== -->
-    <!-- TAB 1: ALUMNI (MEZUNLAR) -->
+    <!-- TAB 1: ALUMNI (MEZUNLARIMIZ) -->
     <!-- ======================================================== -->
     <div id="alumniTabContent">
       <!-- Controls Bar -->
@@ -246,19 +250,19 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="searchInput" placeholder="İsim, e-posta veya bölüm ile ara..." autocomplete="off">
+          <input type="text" id="searchInput" placeholder="İsim, e-posta veya bölüm ile mezun ara..." autocomplete="off">
           <button id="clearSearchBtn" class="clear-btn" style="display: none;">&times;</button>
         </div>
 
         <div class="filter-group">
-          <label for="deptFilter" class="filter-label">Bölüm Filtresi:</label>
+          <label for="deptFilter" class="filter-label">Bölüm:</label>
           <select id="deptFilter" class="custom-select">
             <option value="">Tüm Bölümler</option>
           </select>
         </div>
 
         <div class="view-toggles">
-          <button class="view-btn active" id="viewTableBtn" title="Tablo Görünümü">
+          <button class="view-btn active" id="viewTableBtn" title="Liste Görünümü">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="8" y1="6" x2="21" y2="6"></line>
               <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -288,18 +292,21 @@
 
       <!-- Data Presentation Container -->
       <section class="content-section">
-        <!-- Loading State -->
         <div id="loadingSpinner" class="loading-state" style="display: none;">
           <div class="spinner"></div>
-          <p>Mezun bilgileri yükleniyor...</p>
+          <p>Mezun profilleri yükleniyor...</p>
         </div>
 
-        <!-- Empty State -->
         <div id="emptyState" class="empty-state" style="display: none;">
-          <div class="empty-icon">🎓</div>
-          <h3>Eşleşen Mezun Bulunamadı</h3>
-          <p>Arama filtrenizi temizleyebilir ya da yeni bir mezun kaydı ekleyebilirsiniz.</p>
-          <button class="btn btn-primary" onclick="openAddModal()">Yeni Mezun Ekle</button>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3>Aramanızla Eşleşen Mezun Bulunamadı</h3>
+          <p>Farklı bir isim veya bölüm deneyebilir ya da filtreyi temizleyebilirsiniz.</p>
+          <button class="btn btn-primary role-admin-only" onclick="openAddModal()">Yeni Mezun Ekle</button>
         </div>
 
         <!-- Table View -->
@@ -307,40 +314,36 @@
           <table class="alumni-table">
             <thead>
               <tr>
-                <th style="width: 70px;">ID</th>
-                <th>Mezun Adı Soyadı</th>
-                <th>E-posta</th>
+                <th style="width: 70px;">No</th>
+                <th>Mezun</th>
+                <th>İletişim</th>
                 <th>Bölüm</th>
-                <th style="width: 260px; text-align: right;">İşlemler (CRUD & Nested)</th>
+                <th style="width: 260px; text-align: right;">İşlemler</th>
               </tr>
             </thead>
-            <tbody id="alumniTableBody">
-              <!-- Dynamic rows will be inserted here -->
-            </tbody>
+            <tbody id="alumniTableBody"></tbody>
           </table>
         </div>
 
         <!-- Grid Cards View -->
-        <div id="gridView" class="alumni-grid" style="display: none;">
-          <!-- Dynamic cards will be inserted here -->
-        </div>
+        <div id="gridView" class="alumni-grid" style="display: none;"></div>
       </section>
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 2: JOB POSTINGS (İŞ İLANLARI - WEEK 6) -->
+    <!-- TAB 2: JOB POSTINGS (İŞ & STAJ FIRSATLARI) -->
     <!-- ======================================================== -->
     <div id="jobsTabContent" style="display: none;">
       <section class="controls-card" style="justify-content: space-between;">
-        <div class="search-box" style="max-width: 380px;">
+        <div class="search-box" style="max-width: 400px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="jobSearchInput" placeholder="Pozisyon veya şirket ile ara..." autocomplete="off">
+          <input type="text" id="jobSearchInput" placeholder="Pozisyon veya kurum adı ile ara..." autocomplete="off">
         </div>
         <div style="display: flex; gap: 0.75rem;">
-          <button class="btn btn-secondary btn-icon" onclick="loadJobs()" title="İlanları Yenile">
+          <button class="btn btn-secondary btn-icon" onclick="loadJobs()" title="Fırsatları Yenile">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M23 4v6h-6"></path>
               <path d="M1 20v-6h6"></path>
@@ -348,7 +351,7 @@
             </svg>
           </button>
           <button class="btn btn-primary" onclick="openAddJobModal()">
-            💼 + Yeni İş İlanı Aç
+            + Yeni İlan Paylaş
           </button>
         </div>
       </section>
@@ -356,42 +359,45 @@
       <section class="content-section">
         <div id="jobsLoadingSpinner" class="loading-state" style="display: none;">
           <div class="spinner"></div>
-          <p>İş ilanları yükleniyor...</p>
+          <p>Fırsatlar yükleniyor...</p>
         </div>
         <div id="jobsEmptyState" class="empty-state" style="display: none;">
-          <div class="empty-icon">💼</div>
-          <h3>Henüz Açılmış Bir İş İlanı Yok</h3>
-          <p>Mezunlar adına yeni iş ilanı oluşturabilir ya da tohum verisi ekleyebilirsiniz.</p>
-          <button class="btn btn-primary" onclick="openAddJobModal()">Yeni İlan Ekle</button>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+          </div>
+          <h3>Henüz Paylaşılmış Bir Fırsat Yok</h3>
+          <p>Topluluktaki ilk iş veya staj ilanını paylaşarak arkadaşlarınıza destek olabilirsiniz.</p>
+          <button class="btn btn-primary" onclick="openAddJobModal()">İlan Paylaş</button>
         </div>
         <div class="table-responsive" id="jobsTableWrapper">
           <table class="alumni-table">
             <thead>
               <tr>
-                <th style="width: 70px;">ID</th>
-                <th>Pozisyon Başlığı</th>
-                <th>Şirket</th>
-                <th>İlanı Açan Mezun (user_id)</th>
-                <th>Başvuru Durumu</th>
-                <th style="width: 250px; text-align: right;">İşlemler</th>
+                <th style="width: 70px;">No</th>
+                <th>Pozisyon</th>
+                <th>Kurum</th>
+                <th>Paylaşan Mezun</th>
+                <th>İlgi Gösterenler</th>
+                <th style="width: 220px; text-align: right;">İşlemler</th>
               </tr>
             </thead>
-            <tbody id="jobsTableBody">
-              <!-- Filled dynamically by loadJobs() -->
-            </tbody>
+            <tbody id="jobsTableBody"></tbody>
           </table>
         </div>
       </section>
     </div>
 
     <!-- ======================================================== -->
-    <!-- TAB 3: APPLICATIONS (BAŞVURULAR - WEEK 6) -->
+    <!-- TAB 3: APPLICATIONS (BAŞVURULAR) -->
     <!-- ======================================================== -->
     <div id="applicationsTabContent" style="display: none;">
       <section class="controls-card" style="justify-content: space-between;">
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <span style="font-weight: 700; color: #f8fafc; font-size: 1.05rem;">📋 Tüm İş Başvuruları (Join Table)</span>
-          <span style="font-size: 0.82rem; color: #94a3b8;">UNIQUE(user_id, job_posting_id) ile korunur</span>
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <span style="font-weight: 700; color: var(--text-main); font-size: 1.05rem;">Başvuru Takibi</span>
+          <span style="font-size: 0.84rem; color: var(--text-muted);">Mezunlarımızın açık fırsatlara yaptığı başvurular</span>
         </div>
         <button class="btn btn-secondary btn-icon" onclick="loadApplications()" title="Başvuruları Yenile">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -408,51 +414,31 @@
           <p>Başvurular yükleniyor...</p>
         </div>
         <div id="appsEmptyState" class="empty-state" style="display: none;">
-          <div class="empty-icon">📋</div>
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+          </div>
           <h3>Henüz Başvuru Bulunmuyor</h3>
-          <p>İş ilanları sekmesine gidip "Başvur" butonunu kullanarak yeni başvuru yapabilirsiniz.</p>
+          <p>İş ve staj fırsatları sekmesine geçip size uygun ilanlara kolayca başvurabilirsiniz.</p>
         </div>
         <div class="table-responsive" id="appsTableWrapper">
           <table class="alumni-table">
             <thead>
               <tr>
-                <th style="width: 70px;">ID</th>
-                <th>Başvuran Mezun (user_id)</th>
-                <th>Başvurulan İlan (job_id)</th>
-                <th>Mevcut Durum</th>
-                <th style="width: 250px; text-align: right;">Durum Değiştir / Yönet</th>
+                <th style="width: 70px;">No</th>
+                <th>Başvuran Mezun</th>
+                <th>İlan</th>
+                <th>Durum</th>
+                <th style="width: 240px; text-align: right;">Yönet</th>
               </tr>
             </thead>
-            <tbody id="appsTableBody">
-              <!-- Filled dynamically by loadApplications() -->
-            </tbody>
+            <tbody id="appsTableBody"></tbody>
           </table>
         </div>
       </section>
     </div>
-
-    <!-- Live API Event Log Drawer / Console -->
-    <section class="api-console-section">
-      <div class="console-header" id="toggleConsoleBtn">
-        <div class="console-title">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="4 17 10 11 4 5"></polyline>
-            <line x1="12" y1="19" x2="20" y2="19"></line>
-          </svg>
-          <span>Canlı REST API İşlem Konsolu (Week 1–6 İstekleri)</span>
-          <span class="badge badge-subtle" id="consoleBadge">Son İşlem</span>
-        </div>
-        <span class="console-toggle-icon">▾</span>
-      </div>
-      <div class="console-body" id="consoleBody">
-        <div class="console-log" id="consoleLog">
-          <div class="log-entry log-info">
-            <span class="log-time">[Başlatıldı]</span>
-            <span class="log-msg">Sistem hazır. REST API uç noktaları dinleniyor.</span>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- ======================================================== -->
@@ -464,33 +450,32 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-post">POST /api/users</span>
-          <h3>Yeni Mezun Kaydı Ekle</h3>
+          <h3>Yeni Mezun Kaydı</h3>
         </div>
         <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
       </div>
       <form id="addUserForm" onsubmit="handleCreateUser(event)">
         <div class="modal-body">
           <div class="form-group">
-            <label for="addUserId">Özel ID (Opsiyonel)</label>
-            <input type="number" id="addUserId" placeholder="Otomatik için boş bırakın">
+            <label for="addUserId">Üye Numarası (Opsiyonel)</label>
+            <input type="number" id="addUserId" placeholder="Otomatik atama için boş bırakın">
           </div>
           <div class="form-group">
             <label for="addUserName">Ad Soyad <span class="required">*</span></label>
-            <input type="text" id="addUserName" required placeholder="Örn: Ada Lovelace">
+            <input type="text" id="addUserName" required placeholder="Örn: Ada Yılmaz">
           </div>
           <div class="form-group">
             <label for="addUserEmail">E-posta Adresi <span class="required">*</span></label>
             <input type="email" id="addUserEmail" required placeholder="Örn: ada@iu.edu.tr">
           </div>
           <div class="form-group">
-            <label for="addUserDepartment">Bölüm <span class="required">*</span></label>
-            <input type="text" id="addUserDepartment" required placeholder="Örn: Computer Engineering">
+            <label for="addUserDepartment">Mezun Olunan Bölüm <span class="required">*</span></label>
+            <input type="text" id="addUserDepartment" required placeholder="Örn: Yönetim Bilişim Sistemleri">
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">İptal</button>
-          <button type="submit" class="btn btn-primary" id="saveAddBtn">Kaydet & Gönder</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('addModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-primary" id="saveAddBtn">Kaydet</button>
         </div>
       </form>
     </div>
@@ -501,8 +486,8 @@
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge" id="editMethodBadge">PUT / PATCH</span>
-          <h3 id="editModalTitle">Mezun Bilgilerini Güncelle</h3>
+          <span class="badge" id="editMethodBadge">Güncelleme</span>
+          <h3 id="editModalTitle">Profil Bilgilerini Güncelle</h3>
         </div>
         <button class="modal-close" onclick="closeModal('editModal')">&times;</button>
       </div>
@@ -513,20 +498,20 @@
             <label class="method-option">
               <input type="radio" name="updateMethod" value="PUT" checked onchange="handleMethodToggle('PUT')">
               <div class="method-box">
-                <span class="method-tag tag-put">PUT</span>
-                <span class="method-desc">Tam Güncelleme</span>
+                <span class="method-tag tag-put">Tüm Bilgiler</span>
+                <span class="method-desc">Tüm alanları birlikte yeniler</span>
               </div>
             </label>
             <label class="method-option">
               <input type="radio" name="updateMethod" value="PATCH" onchange="handleMethodToggle('PATCH')">
               <div class="method-box">
-                <span class="method-tag tag-patch">PATCH</span>
-                <span class="method-desc">Kısmi Güncelleme</span>
+                <span class="method-tag tag-patch">Kısmi Güncelleme</span>
+                <span class="method-desc">Sadece değişen alanları günceller</span>
               </div>
             </label>
           </div>
           <div class="form-group">
-            <label>Mezun ID</label>
+            <label>Üye Numarası</label>
             <input type="text" id="displayEditId" disabled class="input-disabled">
           </div>
           <div class="form-group">
@@ -543,46 +528,44 @@
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">İptal</button>
-          <button type="submit" class="btn btn-primary" id="saveEditBtn">Kaydet</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('editModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-primary" id="saveEditBtn">Değişiklikleri Kaydet</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Delete User Modal (with RESTRICT Warning) -->
+  <!-- Delete User Modal -->
   <div class="modal-backdrop" id="deleteModal">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-delete">DELETE /api/users/:id</span>
-          <h3>Mezun Kaydını Sil</h3>
+          <h3>Üye Kaydını Kaldır</h3>
         </div>
         <button class="modal-close" onclick="closeModal('deleteModal')">&times;</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="deleteUserId">
         <p class="delete-warning-text">
-          <strong id="deleteUserName"></strong> adlı mezun kaydı silinecektir.
+          <strong id="deleteUserName"></strong> adlı mezun kaydını silmek istediğinize emin misiniz?
         </p>
-        <p style="font-size: 0.82rem; color: #fbbf24; margin-top: 0.5rem; background: rgba(245, 158, 11, 0.1); padding: 0.5rem; border-radius: 6px;">
-          ⚠️ <strong>RESTRICT Kuralı:</strong> Bu mezuna ait aktif iş ilanı varsa veritabanı silmeye izin vermez ve <strong>409 Conflict</strong> hatası döner.
+        <p style="font-size: 0.84rem; color: #eed6a1; margin-top: 0.25rem; background: rgba(212, 177, 106, 0.1); padding: 0.65rem 0.85rem; border-radius: 8px; border: 1px solid rgba(212, 177, 106, 0.25);">
+          Not: Aktif iş ilanı bulunan mezun hesapları, ilanları kaldırılmadan silinemez.
         </p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeModal('deleteModal')">Vazgeç</button>
-        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Evet, Sil (204)</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Evet, Kaldır</button>
       </div>
     </div>
   </div>
 
-  <!-- User Detail View Modal (GET /api/users/:id?include=jobs) -->
+  <!-- User Detail View Modal -->
   <div class="modal-backdrop" id="detailModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-get">GET /api/users/:id?include=jobs</span>
-          <h3>Mezun & İlan Detayı (Include)</h3>
+          <h3>Mezun Profili ve Paylaştığı Fırsatlar</h3>
         </div>
         <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
       </div>
@@ -593,135 +576,126 @@
     </div>
   </div>
 
-  <!-- Add Job Posting Modal (POST /api/users/:id/jobs - Nested Route) -->
+  <!-- Add Job Posting Modal -->
   <div class="modal-backdrop" id="addJobModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-post">POST /api/users/:id/jobs</span>
-          <h3>Yeni İş İlanı Aç (Nested Route)</h3>
+          <h3>Yeni İş veya Staj Fırsatı Paylaş</h3>
         </div>
         <button class="modal-close" onclick="closeModal('addJobModal')">&times;</button>
       </div>
       <form id="addJobForm" onsubmit="handleCreateJob(event)">
         <div class="modal-body">
           <div class="form-group">
-            <label for="jobOwnerSelect">İlanı Açan Mezun (:id) <span class="required">*</span></label>
+            <label for="jobOwnerSelect">İlanı Paylaşan Mezun <span class="required">*</span></label>
             <select id="jobOwnerSelect" required class="custom-select" style="width: 100%;">
-              <option value="">Mezun Seçin...</option>
+              <option value="">Mezun seçin...</option>
             </select>
-            <small style="color: #94a3b8; font-size: 0.8rem;">İlan sahibini URL yolu belirler (Whose posting? The URL says).</small>
           </div>
           <div class="form-group">
             <label for="jobTitle">Pozisyon Başlığı <span class="required">*</span></label>
-            <input type="text" id="jobTitle" required placeholder="Örn: Junior Developer, Backend Intern">
+            <input type="text" id="jobTitle" required placeholder="Örn: Yazılım Geliştirme Stajyeri, Veri Analisti">
           </div>
           <div class="form-group">
-            <label for="jobCompany">Şirket / Kurum <span class="required">*</span></label>
-            <input type="text" id="jobCompany" required placeholder="Örn: Acme Corp, Trendyol, Google">
+            <label for="jobCompany">Kurum / Şirket <span class="required">*</span></label>
+            <input type="text" id="jobCompany" required placeholder="Örn: Teknoloji A.Ş., Kurum Adı">
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('addJobModal')">İptal</button>
-          <button type="submit" class="btn btn-primary">İlanı Yayınla (201)</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('addJobModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">İlanı Yayınla</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Apply to Job Modal (POST /api/jobs/:id/applications) -->
+  <!-- Apply to Job Modal -->
   <div class="modal-backdrop" id="applyJobModal">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-post">POST /api/jobs/:id/applications</span>
-          <h3>İlana Başvuru Yap</h3>
+          <h3>Fırsata Başvur</h3>
         </div>
         <button class="modal-close" onclick="closeModal('applyJobModal')">&times;</button>
       </div>
       <form id="applyJobForm" onsubmit="handleApplyToJob(event)">
         <input type="hidden" id="applyJobId">
         <div class="modal-body">
-          <p style="margin-bottom: 1rem; color: #cbd5e1;">
-            Başvurulan İlan: <strong id="applyJobTitle" style="color: #f8fafc;"></strong> (<span id="applyJobCompany"></span>)
+          <p style="color: var(--text-muted);">
+            Seçili ilan: <strong id="applyJobTitle" style="color: var(--text-main);"></strong> (<span id="applyJobCompany"></span>)
           </p>
           <div class="form-group">
-            <label for="applicantUserSelect">Başvuran Mezun (userId) <span class="required">*</span></label>
+            <label for="applicantUserSelect">Başvuran Mezun <span class="required">*</span></label>
             <select id="applicantUserSelect" required class="custom-select" style="width: 100%;">
-              <option value="">Mezun Seçin...</option>
+              <option value="">Mezun seçin...</option>
             </select>
           </div>
-          <p style="font-size: 0.8rem; color: #94a3b8;">
-            * UNIQUE(user_id, job_posting_id) kısıtlaması nedeniyle aynı mezun bu ilana tekrar başvurursa sistem <strong>409 Conflict</strong> döndürecektir.
+          <p style="font-size: 0.82rem; color: var(--text-dim);">
+            Her mezun aynı ilana bir kez başvuru yapabilir.
           </p>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" onclick="closeModal('applyJobModal')">Vazgeç</button>
-          <button type="submit" class="btn btn-primary">Başvuruyu Gönder (201)</button>
+          <button type="submit" class="btn btn-primary">Başvuruyu Gönder</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- View Applicants Modal (GET /api/jobs/:id/applicants) -->
+  <!-- View Applicants Modal -->
   <div class="modal-backdrop" id="applicantsModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-get">GET /api/jobs/:id/applicants</span>
           <h3 id="applicantsModalTitle">İlana Başvuran Mezunlar</h3>
         </div>
         <button class="modal-close" onclick="closeModal('applicantsModal')">&times;</button>
       </div>
-      <div class="modal-body" id="applicantsModalBody">
-        <!-- Dynamic list of applicant users -->
-      </div>
+      <div class="modal-body" id="applicantsModalBody"></div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" onclick="closeModal('applicantsModal')">Kapat</button>
       </div>
     </div>
   </div>
 
-  <!-- Login Modal (POST /api/login) -->
+  <!-- Login Modal -->
   <div class="modal-backdrop" id="loginModal">
     <div class="modal-card modal-card-sm">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-post">POST /api/login</span>
-          <h3>Sisteme Giriş Yap</h3>
+          <h3>Mezun Ağına Giriş Yap</h3>
         </div>
         <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
       </div>
       <form id="loginForm" onsubmit="handleLogin(event)">
         <div class="modal-body">
           <div class="form-group">
-            <label for="loginEmail">E-posta <span class="required">*</span></label>
-            <input type="email" id="loginEmail" required placeholder="osman@iu.edu.tr veya ada@iu.edu.tr">
+            <label for="loginEmail">E-posta Adresiniz <span class="required">*</span></label>
+            <input type="email" id="loginEmail" required placeholder="ad.soyad@iu.edu.tr">
           </div>
           <div class="form-group">
-            <label for="loginPassword">Parola <span class="required">*</span></label>
+            <label for="loginPassword">Parolanız <span class="required">*</span></label>
             <input type="password" id="loginPassword" required placeholder="••••••">
           </div>
-          <p style="font-size: 0.78rem; color: #94a3b8; margin-top: 0.5rem;">
-            Demo Admin: <code>osman@iu.edu.tr</code> / <code>admin123</code><br>
-            Demo Graduate: <code>ada@iu.edu.tr</code> / <code>secret123</code>
+          <p style="font-size: 0.8rem; color: var(--text-dim);">
+            Örnek mezun hesabı: <code>ada@iu.edu.tr</code> / <code>secret123</code>
           </p>
         </div>
         <div class="modal-footer">
-          <a href="/login" class="btn btn-secondary btn-sm">Sayfa Görünümü</a>
-          <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Giriş Yap (JWT)</button>
+          <a href="/forgot-password" class="btn btn-secondary btn-sm">Şifremi Unuttum</a>
+          <button type="submit" class="btn btn-primary" id="loginSubmitBtn">Giriş Yap</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Register Modal (POST /api/register) -->
+  <!-- Register Modal -->
   <div class="modal-backdrop" id="registerModal">
     <div class="modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="badge badge-post">POST /api/register</span>
-          <h3>Yeni Mezun Kaydı (Register)</h3>
+          <h3>Mezun Topluluğuna Katıl</h3>
         </div>
         <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
       </div>
@@ -732,11 +706,11 @@
             <input type="text" id="regName" required minlength="2" placeholder="Örn: Zeynep Kaya">
           </div>
           <div class="form-group">
-            <label for="regEmail">E-posta <span class="required">*</span></label>
+            <label for="regEmail">E-posta Adresi <span class="required">*</span></label>
             <input type="email" id="regEmail" required placeholder="Örn: zeynep@iu.edu.tr">
           </div>
           <div class="form-group">
-            <label for="regDepartment">Bölüm <span class="required">*</span></label>
+            <label for="regDepartment">Mezun Olunan Bölüm <span class="required">*</span></label>
             <input type="text" id="regDepartment" required minlength="2" placeholder="Örn: Yönetim Bilişim Sistemleri">
           </div>
           <div class="form-group">
@@ -745,8 +719,8 @@
           </div>
         </div>
         <div class="modal-footer">
-          <a href="/register" class="btn btn-secondary btn-sm">Sayfa Görünümü</a>
-          <button type="submit" class="btn btn-primary" id="registerSubmitBtn">Kayıt Ol (201)</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('registerModal')">Vazgeç</button>
+          <button type="submit" class="btn btn-primary" id="registerSubmitBtn">Aramıza Katıl</button>
         </div>
       </form>
     </div>
@@ -757,15 +731,13 @@
 
   <footer class="portal-footer">
     <div class="footer-container">
-      <p>© 2026 Üniversite Mezun Takip Sistemi • Python FastAPI + SQLAlchemy + Docker</p>
+      <p>© 2026 İstanbul Üniversitesi Mezun Ağı · Tanışma ve Yardımlaşma Platformu</p>
       <div class="footer-links">
-        <a href="/api/health" target="_blank">Sağlık Kontrolü (/api/health)</a>
-        <span>•</span>
-        <a href="/api/users" target="_blank">Kullanıcılar JSON (/api/users)</a>
-        <span>•</span>
-        <a href="/api/jobs" target="_blank">İlanlar JSON (/api/jobs)</a>
-        <span>•</span>
-        <a href="/api/applications" target="_blank">Başvurular JSON (/api/applications)</a>
+        <a href="/users">Mezun Rehberi</a>
+        <span>·</span>
+        <a href="/me">Profilim</a>
+        <span>·</span>
+        <a href="/docs" target="_blank">API Dokümantasyonu</a>
       </div>
     </div>
   </footer>

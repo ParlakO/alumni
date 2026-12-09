@@ -52,6 +52,7 @@ async function syncAuthState() {
   }
 
   applyRoleNavigation();
+  await loadPublicStats();
   await loadJobs();
   if (currentUser) {
     await loadUsers();
@@ -59,10 +60,25 @@ async function syncAuthState() {
   } else {
     allUsers = [];
     allApplications = [];
-    document.getElementById('statTotalUsers').textContent = '🔒';
-    document.getElementById('statTotalApps').textContent = '🔒';
     switchMainTab('jobs');
   }
+}
+
+async function loadPublicStats() {
+  try {
+    const res = await fetch('/api/stats');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.counts) {
+        const usersEl = document.getElementById('statTotalUsers');
+        const jobsEl = document.getElementById('statTotalJobs');
+        const appsEl = document.getElementById('statTotalApps');
+        if (usersEl) usersEl.textContent = data.counts.alumni;
+        if (jobsEl) jobsEl.textContent = data.counts.job_postings;
+        if (appsEl) appsEl.textContent = data.counts.applications;
+      }
+    }
+  } catch (_) {}
 }
 
 function applyRoleNavigation() {
@@ -85,7 +101,8 @@ function applyRoleNavigation() {
 
   const badge = document.getElementById('navUserBadge');
   if (badge && currentUser) {
-    badge.textContent = `${currentUser.role === 'admin' ? '🛡️' : '🎓'} ${currentUser.name} (${currentUser.role})`;
+    const roleLabel = currentUser.role === 'admin' ? 'Yönetici' : 'Mezun';
+    badge.textContent = `${currentUser.name} · ${roleLabel}`;
   }
 
   if (isGuest && currentMainTab !== 'jobs') {
@@ -111,7 +128,7 @@ async function handleLogin(e) {
     const data = await res.json();
     if (res.ok) {
       setAuthToken(data.token);
-      showToast(`Hoş geldiniz, ${data.user.name} (${data.user.role})!`, 'success');
+      showToast(`Hoş geldiniz, ${data.user.name}.`, 'success');
       logApiEvent('POST', '/api/login', '200 OK', `Token alındı (${data.user.role})`);
       closeModal('loginModal');
       document.getElementById('loginForm').reset();
@@ -244,7 +261,7 @@ function setupEventListeners() {
     seedBtn.addEventListener('click', async () => {
       seedBtn.disabled = true;
       const originalText = seedBtn.innerHTML;
-      seedBtn.innerHTML = '🌱 Tohumlanıyor...';
+      seedBtn.innerHTML = 'Ekleniyor...';
       try {
         const res = await authFetch('/api/seed?count=50', { method: 'POST' });
         const data = await res.json();
@@ -352,10 +369,10 @@ async function checkApiHealth() {
     const data = await res.json();
     if (res.ok && data.status === 'ok') {
       indicator.className = 'health-indicator online';
-      statusText.textContent = 'API & DB Aktif';
+      statusText.textContent = 'Topluluk Çevrimiçi';
     } else {
       indicator.className = 'health-indicator degraded';
-      statusText.textContent = 'Servis Yanıt Vermiyor';
+      statusText.textContent = 'Bağlantı Bekleniyor';
     }
   } catch (err) {
     indicator.className = 'health-indicator offline';
@@ -457,19 +474,19 @@ function renderTable(users) {
         <div class="user-cell">
           <div class="user-avatar">${getInitials(user.name)}</div>
           <span class="user-name-title">${escapeHtml(user.name)}</span>
-          <span class="badge" style="margin-left:0.4rem; font-size:0.7rem;">${escapeHtml(user.role || 'graduate')}</span>
+          <span class="badge" style="margin-left:0.35rem; font-size:0.7rem;">${user.role === 'admin' ? 'Yönetici' : 'Mezun'}</span>
         </div>
       </td>
       <td><a href="mailto:${escapeHtml(user.email)}" class="email-link">${escapeHtml(user.email)}</a></td>
       <td><span class="dept-badge">${escapeHtml(user.department)}</span></td>
       <td style="text-align: right;">
         <div class="actions-group">
-          <button class="action-btn" onclick="inspectUser(${user.id})" title="Detay & İlanlar (Include: GET /api/users/:id?include=jobs)">
-            Detay
+          <button class="action-btn" onclick="inspectUser(${user.id})" title="Profili ve paylaştığı fırsatları görüntüle">
+            Profili Gör
           </button>
-          ${canPostFor ? `<button class="action-btn" onclick="openAddJobForUser(${user.id})" style="background: rgba(99, 102, 241, 0.15); color: #a5b4fc; border: 1px solid #6366f1;" title="İlan Aç (POST /api/users/:id/jobs)">+ İlan</button>` : ''}
-          ${canEdit ? `<button class="action-btn edit-btn" onclick="openEditModal(${user.id})" title="Düzenle (PUT/PATCH)">Düzenle</button>` : ''}
-          ${canDelete ? `<button class="action-btn del-btn" onclick="openDeleteModal(${user.id}, '${escapeHtml(user.name)}')" title="Sil (Admin Only)">Sil</button>` : ''}
+          ${canPostFor ? `<button class="action-btn primary-action" onclick="openAddJobForUser(${user.id})" title="Bu üye adına ilan paylaş">+ İlan</button>` : ''}
+          ${canEdit ? `<button class="action-btn edit-btn" onclick="openEditModal(${user.id})" title="Bilgileri düzenle">Düzenle</button>` : ''}
+          ${canDelete ? `<button class="action-btn del-btn" onclick="openDeleteModal(${user.id}, '${escapeHtml(user.name)}')" title="Kaydı kaldır">Kaldır</button>` : ''}
         </div>
       </td>
     `;
@@ -501,10 +518,10 @@ function renderGrid(users) {
         </div>
       </div>
       <div class="card-actions">
-        <button class="btn btn-secondary btn-sm" onclick="inspectUser(${user.id})">Detay (Include)</button>
-        <button class="btn btn-secondary btn-sm" onclick="openAddJobForUser(${user.id})">+ İlan Aç</button>
+        <button class="btn btn-secondary btn-sm" onclick="inspectUser(${user.id})">Profili Gör</button>
+        <button class="btn btn-secondary btn-sm" onclick="openAddJobForUser(${user.id})">+ İlan</button>
         <button class="btn btn-secondary btn-sm" onclick="openEditModal(${user.id})">Düzenle</button>
-        <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${user.id}, '${escapeHtml(user.name)}')">Sil</button>
+        <button class="btn btn-danger btn-sm" onclick="openDeleteModal(${user.id}, '${escapeHtml(user.name)}')">Kaldır</button>
       </div>
     `;
     grid.appendChild(card);
@@ -557,7 +574,7 @@ async function handleCreateUser(e) {
     const data = await res.json();
 
     if (res.status === 201) {
-      showToast(`Yeni mezun #${data.id} başarıyla eklendi! (201 Created)`, 'success');
+      showToast(`Yeni mezun kaydı eklendi: ${data.name}.`, 'success');
       logApiEvent('POST', '/api/users', '201 Created', `ID: ${data.id} - ${data.name}`);
       closeModal('addModal');
       document.getElementById('addUserForm').reset();
@@ -604,7 +621,7 @@ async function handleUpdateUser(e) {
     const data = await res.json();
 
     if (res.ok) {
-      showToast(`Mezun ID #${userId} güncellendi! (${method})`, 'success');
+      showToast('Mezun bilgileri güncellendi.', 'success');
       logApiEvent(method, `/api/users/${userId}`, `${res.status} OK`, `${data.name}`);
       closeModal('editModal');
       loadUsers();
@@ -627,14 +644,13 @@ async function confirmDeleteUser() {
     const res = await authFetch(`/api/users/${userId}`, { method: 'DELETE' });
 
     if (res.status === 204) {
-      showToast(`Mezun #${userId} silindi. (204 No Content)`, 'info');
+      showToast('Mezun kaydı kaldırıldı.', 'info');
       logApiEvent('DELETE', `/api/users/${userId}`, '204 No Content', `ID: ${userId} silindi`);
       closeModal('deleteModal');
       loadUsers();
     } else if (res.status === 409) {
-      // RESTRICT rule violation!
       const data = await res.json();
-      showToast(data.detail || 'Bu mezunun aktif ilanları var, silinemez! (409 Conflict)', 'warning');
+      showToast('Bu mezunun aktif iş ilanları bulunduğu için kaydı silinemiyor.', 'warning');
       logApiEvent('DELETE', `/api/users/${userId}`, '409 Conflict', data.detail);
       closeModal('deleteModal');
     } else {
@@ -659,36 +675,36 @@ async function inspectUser(userId) {
 
       const body = document.getElementById('detailModalBody');
       const jobsList = user.jobs && user.jobs.length > 0 ? user.jobs.map(j => `
-        <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid rgba(99, 102, 241, 0.3); border-radius: 6px; padding: 0.6rem 0.8rem; display: flex; justify-content: space-between; align-items: center;">
+        <div style="background: rgba(31, 122, 83, 0.14); border: 1px solid rgba(88, 185, 140, 0.28); border-radius: 8px; padding: 0.65rem 0.9rem; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <strong style="color: #f8fafc; font-size: 0.95rem;">${escapeHtml(j.title)}</strong>
-            <span style="color: #a5b4fc; font-size: 0.85rem; margin-left: 0.4rem;">@ ${escapeHtml(j.company)}</span>
+            <strong style="color: #f4f1e8; font-size: 0.95rem;">${escapeHtml(j.title)}</strong>
+            <span style="color: #e5c98a; font-size: 0.85rem; margin-left: 0.4rem;">· ${escapeHtml(j.company)}</span>
           </div>
-          <span style="font-size: 0.75rem; color: #cbd5e1; background: rgba(0,0,0,0.3); padding: 0.15rem 0.4rem; border-radius: 4px;">İlan #${j.id}</span>
+          <span class="id-badge">#${j.id}</span>
         </div>
-      `).join('') : '<p style="color: #94a3b8; font-size: 0.85rem; margin: 0;">Bu mezuna ait açılmış bir iş ilanı henüz yok.</p>';
+      `).join('') : '<p style="color: var(--text-muted); font-size: 0.86rem; margin: 0;">Bu mezun henüz iş veya staj fırsatı paylaşmamış.</p>';
 
       body.innerHTML = `
-        <div style="display:flex; align-items:center; gap: 1rem; margin-bottom: 1.25rem;">
-          <div class="user-avatar" style="width: 58px; height: 58px; font-size: 1.3rem;">
+        <div style="display:flex; align-items:center; gap: 1rem; margin-bottom: 1.15rem;">
+          <div class="user-avatar" style="width: 58px; height: 58px; font-size: 1.25rem;">
             ${getInitials(user.name)}
           </div>
           <div>
-            <h3 style="font-size: 1.25rem; font-weight: 700; color:#fff;">${escapeHtml(user.name)}</h3>
+            <h3 style="font-size: 1.25rem; font-weight: 700; color:#f4f1e8;">${escapeHtml(user.name)}</h3>
             <span class="dept-badge">${escapeHtml(user.department)}</span>
           </div>
         </div>
 
-        <div style="background: rgba(0,0,0,0.3); border-radius: 8px; padding: 1rem; font-family: monospace; font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem;">
-          <div><strong style="color: #94a3b8;">Kayıt ID:</strong> <span style="color:#60a5fa;">#${user.id}</span></div>
-          <div><strong style="color: #94a3b8;">E-posta:</strong> <span style="color:#f8fafc;">${escapeHtml(user.email)}</span></div>
-          <div><strong style="color: #94a3b8;">Bölüm:</strong> <span style="color:#a5b4fc;">${escapeHtml(user.department)}</span></div>
+        <div style="background: rgba(7, 21, 16, 0.45); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 1rem; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.15rem;">
+          <div><strong style="color: var(--text-muted);">Üye No:</strong> <span style="color:#e5c98a;">#${user.id}</span></div>
+          <div><strong style="color: var(--text-muted);">E-posta:</strong> <span style="color:#f4f1e8;">${escapeHtml(user.email)}</span></div>
+          <div><strong style="color: var(--text-muted);">Bölüm:</strong> <span style="color:#a8e6c5;">${escapeHtml(user.department)}</span></div>
         </div>
 
-        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem;">
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-            <h4 style="margin: 0; color: #f8fafc; font-size: 0.95rem;">💼 Açtığı İş İlanları (Include - One answer, two tables)</h4>
-            <span style="font-size: 0.75rem; background: #4f46e5; color: #fff; padding: 0.1rem 0.5rem; border-radius: 999px;">${user.jobs ? user.jobs.length : 0} İlan</span>
+            <h4 style="margin: 0; color: #f4f1e8; font-size: 0.96rem;">Paylaştığı Fırsatlar</h4>
+            <span class="badge">${user.jobs ? user.jobs.length : 0} İlan</span>
           </div>
           <div style="display: flex; flex-direction: column; gap: 0.5rem;">
             ${jobsList}
@@ -757,24 +773,23 @@ function renderJobsTable(jobs) {
     tr.innerHTML = `
       <td><span class="id-badge">#${job.id}</span></td>
       <td>
-        <strong style="color: #f8fafc; font-size: 0.95rem;">${escapeHtml(job.title)}</strong>
+        <strong style="color: var(--text-main); font-size: 0.95rem;">${escapeHtml(job.title)}</strong>
       </td>
       <td>
-        <span style="color: #a5b4fc; font-weight: 600;">🏢 ${escapeHtml(job.company)}</span>
+        <span style="color: #e5c98a; font-weight: 600;">${escapeHtml(job.company)}</span>
       </td>
       <td>
         <span class="user-cell" style="cursor: pointer;" onclick="${currentUser ? `inspectUser(${job.user_id})` : `openModal('loginModal')`}">
-          <span style="color: #93c5fd;">👤 ${escapeHtml(ownerName)}</span>
-          <span style="font-size: 0.75rem; color: #64748b; margin-left: 0.3rem;">(#${job.user_id})</span>
+          <span style="color: #a8e6c5;">${escapeHtml(ownerName)}</span>
         </span>
       </td>
       <td>
-        ${currentUser ? `<button class="action-btn" onclick="openViewApplicantsModal(${job.id}, '${escapeHtml(job.title)}')" style="background: rgba(16, 185, 129, 0.15); color: #a7f3d0; border: 1px solid #10b981;">👥 Başvuranları Gör</button>` : '<span style="color:#64748b; font-size:0.8rem;">Giriş gerekli</span>'}
+        ${currentUser ? `<button class="action-btn gold-action" onclick="openViewApplicantsModal(${job.id}, '${escapeHtml(job.title)}')">Başvuranları Gör</button>` : '<span style="color: var(--text-dim); font-size:0.82rem;">Üyelere özel</span>'}
       </td>
       <td style="text-align: right;">
         <div class="actions-group">
-          ${isGraduate ? `<button class="action-btn" onclick="applyDirectly(${job.id}, '${escapeHtml(job.title)}')" style="background: rgba(59, 130, 246, 0.2); color: #bfdbfe; border: 1px solid #3b82f6;" title="Kendin Adına Başvur (POST /api/jobs/:id/applications)">⚡ Başvur</button>` : ''}
-          ${canDelete ? `<button class="action-btn del-btn" onclick="deleteJob(${job.id})" title="İlanı Sil (DELETE /api/jobs/:id)">Sil</button>` : ''}
+          ${isGraduate ? `<button class="action-btn primary-action" onclick="applyDirectly(${job.id}, '${escapeHtml(job.title)}')" title="Bu ilana başvur">Başvur</button>` : ''}
+          ${canDelete ? `<button class="action-btn del-btn" onclick="deleteJob(${job.id})" title="İlanı kaldır">Kaldır</button>` : ''}
         </div>
       </td>
     `;
@@ -834,7 +849,7 @@ async function handleCreateJob(e) {
     const data = await res.json();
 
     if (res.status === 201) {
-      showToast(`Yeni iş ilanı oluşturuldu! (201 Created)`, 'success');
+      showToast('İlanınız toplulukla paylaşıldı.', 'success');
       logApiEvent('POST', `/api/users/${userId}/jobs`, '201 Created', `${data.title} @ ${data.company}`);
       closeModal('addJobModal');
       document.getElementById('addJobForm').reset();
@@ -916,27 +931,27 @@ function renderApplicationsTable(apps) {
     const jobTitle = job ? `${job.title} (@ ${job.company})` : `İlan #${app.job_posting_id}`;
 
     const tr = document.createElement('tr');
+    const statusLabels = { applied: 'Başvuruldu', interview: 'Görüşmede', accepted: 'Kabul Edildi', rejected: 'Sonuçlandı' };
     tr.innerHTML = `
       <td><span class="id-badge">#${app.id}</span></td>
       <td>
-        <strong style="color: #93c5fd; cursor: pointer;" onclick="inspectUser(${app.user_id})">👤 ${escapeHtml(applicantName)}</strong>
-        <span style="font-size: 0.75rem; color: #64748b; margin-left: 0.3rem;">(#${app.user_id})</span>
+        <strong style="color: #a8e6c5; cursor: pointer;" onclick="inspectUser(${app.user_id})">${escapeHtml(applicantName)}</strong>
       </td>
       <td>
-        <strong style="color: #f8fafc;">💼 ${escapeHtml(jobTitle)}</strong>
+        <strong style="color: var(--text-main);">${escapeHtml(jobTitle)}</strong>
       </td>
       <td>
-        <span class="status-pill status-${app.status}">${app.status}</span>
+        <span class="status-pill status-${app.status}">${statusLabels[app.status] || app.status}</span>
       </td>
       <td style="text-align: right;">
         <div class="actions-group">
-          <select class="custom-select" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onchange="updateApplicationStatus(${app.id}, this.value)">
-            <option value="applied" ${app.status === 'applied' ? 'selected' : ''}>applied</option>
-            <option value="interview" ${app.status === 'interview' ? 'selected' : ''}>interview</option>
-            <option value="accepted" ${app.status === 'accepted' ? 'selected' : ''}>accepted</option>
-            <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>rejected</option>
+          <select class="custom-select" style="padding: 0.28rem 0.55rem; font-size: 0.8rem;" onchange="updateApplicationStatus(${app.id}, this.value)">
+            <option value="applied" ${app.status === 'applied' ? 'selected' : ''}>Başvuruldu</option>
+            <option value="interview" ${app.status === 'interview' ? 'selected' : ''}>Görüşmede</option>
+            <option value="accepted" ${app.status === 'accepted' ? 'selected' : ''}>Kabul Edildi</option>
+            <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Sonuçlandı</option>
           </select>
-          <button class="action-btn del-btn" onclick="deleteApplication(${app.id})" title="Geri Çek (DELETE)">
+          <button class="action-btn del-btn" onclick="deleteApplication(${app.id})" title="Başvuruyu geri çek">
             Geri Çek
           </button>
         </div>
@@ -968,12 +983,12 @@ async function applyDirectly(jobId, jobTitle) {
     });
     const data = await res.json();
     if (res.status === 201) {
-      showToast(`'${jobTitle}' ilanına başvurunuz alındı! (201 Created)`, 'success');
+      showToast(`'${jobTitle}' ilanına başvurunuz alındı.`, 'success');
       logApiEvent('POST', `/api/jobs/${jobId}/applications`, '201 Created', `Self-applied (${currentUser.name})`);
       loadApplications();
       loadJobs();
     } else if (res.status === 409) {
-      showToast('Bu ilana zaten başvurdunuz! (409 Conflict)', 'warning');
+      showToast('Bu ilana zaten başvurdunuz.', 'warning');
       logApiEvent('POST', `/api/jobs/${jobId}/applications`, '409 Conflict', data.detail || data.error);
     } else {
       showToast(data.error || data.detail || 'Başvuru yapılamadı.', 'error');
@@ -999,14 +1014,13 @@ async function handleApplyToJob(e) {
     const data = await res.json();
 
     if (res.status === 201) {
-      showToast(`Başvuru başarıyla oluşturuldu! (201 Created)`, 'success');
+      showToast('Başvurunuz başarıyla iletildi.', 'success');
       logApiEvent('POST', `/api/jobs/${jobId}/applications`, '201 Created', `User #${userId} applied`);
       closeModal('applyJobModal');
       loadApplications();
       loadJobs();
     } else if (res.status === 409) {
-      // UNIQUE (user_id, job_posting_id) constraint triggered!
-      showToast(`Bu mezun bu ilana daha önce başvurmuş! (409 Conflict)`, 'warning');
+      showToast('Bu mezun bu ilana daha önce başvurmuş.', 'warning');
       logApiEvent('POST', `/api/jobs/${jobId}/applications`, '409 Conflict', data.detail);
     } else {
       showToast(data.detail || 'Başvuru yapılamadı.', 'error');
@@ -1034,12 +1048,12 @@ async function openViewApplicantsModal(jobId, jobTitle) {
         modalBody.innerHTML = '<p style="color: #94a3b8;">Henüz bu ilana başvuran bir mezun yok.</p>';
       } else {
         modalBody.innerHTML = applicants.map(u => `
-          <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+          <div style="background: rgba(7, 21, 16, 0.45); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
             <div style="display: flex; align-items: center; gap: 0.75rem;">
               <div class="user-avatar" style="width: 36px; height: 36px; font-size: 0.85rem;">${getInitials(u.name)}</div>
               <div>
-                <strong style="color: #f8fafc; font-size: 0.95rem;">${escapeHtml(u.name)}</strong>
-                <div style="font-size: 0.8rem; color: #94a3b8;">${escapeHtml(u.email)} • <span style="color: #a5b4fc;">${escapeHtml(u.department)}</span></div>
+                <strong style="color: var(--text-main); font-size: 0.95rem;">${escapeHtml(u.name)}</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(u.email)} · <span style="color: #e5c98a;">${escapeHtml(u.department)}</span></div>
               </div>
             </div>
             <span class="id-badge">#${u.id}</span>
@@ -1079,7 +1093,7 @@ async function deleteApplication(appId) {
   try {
     const res = await authFetch(`/api/applications/${appId}`, { method: 'DELETE' });
     if (res.status === 204) {
-      showToast(`Başvuru #${appId} geri çekildi. (204 No Content)`, 'info');
+      showToast('Başvurunuz geri çekildi.', 'info');
       logApiEvent('DELETE', `/api/applications/${appId}`, '204 No Content', `Başvuru silindi`);
       loadApplications();
     }
@@ -1127,12 +1141,12 @@ function handleMethodToggle(method) {
   const title = document.getElementById('editModalTitle');
   if (method === 'PUT') {
     badge.className = 'badge tag-put';
-    badge.textContent = 'PUT /api/users/:id';
-    title.textContent = 'Tam Güncelleme (PUT)';
+    badge.textContent = 'Tam Güncelleme';
+    title.textContent = 'Profil Bilgilerini Güncelle';
   } else {
     badge.className = 'badge tag-patch';
-    badge.textContent = 'PATCH /api/users/:id';
-    title.textContent = 'Kısmi Güncelleme (PATCH)';
+    badge.textContent = 'Kısmi Güncelleme';
+    title.textContent = 'Seçili Alanları Güncelle';
   }
 }
 
