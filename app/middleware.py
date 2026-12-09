@@ -23,6 +23,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
     PUBLIC_API_EXACT = {
         ("GET", "/api/health"),
         ("GET", "/api/db-status"),
+        ("GET", "/api/stats"),
         ("GET", "/api/test-500"),
         ("POST", "/api/login"),
         ("POST", "/api/logout"),

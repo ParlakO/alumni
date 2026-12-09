@@ -79,6 +79,11 @@ jobs:
           echo "$db_status" | grep -Eq '"status": *"connected"'
           echo "$db_status" | grep -Eq '"database": *"PostgreSQL"'
 
+          echo "Checking /api/stats..."
+          stats=$(curl -sf http://127.0.0.1:10000/api/stats)
+          echo "$stats"
+          echo "$stats" | grep -Eq '"version": *"1\.1\.0"'
+
           echo "Checking ADMIN_EMAIL login..."
           login_code=$(curl -s -o /tmp/login.json -w "%{http_code}" \
             -X POST http://127.0.0.1:10000/api/login \

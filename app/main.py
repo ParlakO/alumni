@@ -370,6 +370,33 @@ async def health_check():
     return {"status": "ok", "message": "Alumni System API is healthy and running"}
 
 
+@app.get("/api/stats", summary="Live Platform Statistics", tags=["Week 1 - Core & Utilities"])
+async def get_platform_stats():
+    """Returns live platform statistics directly from the database (CI/CD auto-deploy verified endpoint)."""
+    from sqlalchemy import text
+    from app.database import engine
+
+    dialect = engine.dialect.name
+    db_label = "PostgreSQL" if dialect == "postgresql" else ("SQLite" if dialect == "sqlite" else dialect)
+
+    with engine.connect() as conn:
+        total_alumni = int(conn.execute(text("SELECT COUNT(*) FROM users")).scalar() or 0)
+        total_jobs = int(conn.execute(text("SELECT COUNT(*) FROM job_postings")).scalar() or 0)
+        total_applications = int(conn.execute(text("SELECT COUNT(*) FROM applications")).scalar() or 0)
+
+    return {
+        "status": "ok",
+        "version": "1.1.0",
+        "environment": os.environ.get("ENVIRONMENT", "development"),
+        "database": db_label,
+        "counts": {
+            "alumni": total_alumni,
+            "job_postings": total_jobs,
+            "applications": total_applications,
+        },
+    }
+
+
 @app.post("/api/seed", summary="Seed Database with Fake Alumni Records, Jobs & Applications", tags=["Week 1 - Core & Utilities"])
 async def trigger_seed(
     count: int = 50,
