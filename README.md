@@ -1,6 +1,18 @@
 # 🎓 Üniversite Mezun Takip Sistemi (Alumni Tracking System API)
 
-Bu proje, **İstanbul Üniversitesi Web Programlama (YBSB3001)** dersi kapsamında geliştirilmiş; **MVC (Model-View-Controller)** mimarisiyle yapılandırılmış, veritabanı bağlantısı gerektirmeyen bellek içi (In-Memory) **UserModel**, iki ayrı kontrolcü (**UserController** ve **ApiUserController**) ve **Docker** desteği sunan bir RESTful web uygulamasıdır.
+[![CI - Build & Health Gate](https://github.com/ParlakO/alumni/actions/workflows/ci.yml/badge.svg)](https://github.com/ParlakO/alumni/actions/workflows/ci.yml)
+
+> 🌐 **Canlı Uygulama (Live Demo — Render + PostgreSQL):**  
+> **🔗 https://alumni-tracking-system-nu6q.onrender.com**
+>
+> - 🖥️ **Web Portalı:** [https://alumni-tracking-system-nu6q.onrender.com](https://alumni-tracking-system-nu6q.onrender.com)
+> - 📖 **Swagger API Dokümantasyonu:** [https://alumni-tracking-system-nu6q.onrender.com/docs](https://alumni-tracking-system-nu6q.onrender.com/docs)
+> - 🩺 **Health Check:** [https://alumni-tracking-system-nu6q.onrender.com/api/health](https://alumni-tracking-system-nu6q.onrender.com/api/health)
+> - 🗄️ **Database Status (PostgreSQL):** [https://alumni-tracking-system-nu6q.onrender.com/api/db-status](https://alumni-tracking-system-nu6q.onrender.com/api/db-status)
+>
+> *(Not: Render ücretsiz plan kullanıldığı için 15 dakika trafik gelmezse sunucu uyur; ilk ziyarette açılması ~30–50 saniye sürebilir.)*
+
+Bu proje, **İstanbul Üniversitesi Web Programlama (YBSB3001)** dersi kapsamında geliştirilmiş; **MVC (Model-View-Controller)** ve katmanlı (`Controller -> Service -> Provider`) mimarisi, **SQLAlchemy + Alembic + PostgreSQL**, **JWT + bcrypt** kimlik doğrulama, **Docker**, **GitHub Actions CI** ve **Render Blueprint CD** desteği sunan bir RESTful web uygulamasıdır.
 
 ---
 
@@ -27,6 +39,7 @@ Proje, ders müfredatındaki 6 haftalık kazanımları açık ve modüler biçim
 | **Design & Brand** | Brand Guidelines & Design System Specification | [`brand.md`](brand.md), [`DESIGN.MD`](DESIGN.MD) | - **Brand Identity:** Mission, core values, typography, and tone of voice ([`brand.md`](brand.md)).<br>- **Design System:** Design tokens, glassmorphism, responsive grid & components compliant with `styles.refero.design` & `VoltAgent/awesome-design-md` ([`DESIGN.MD`](DESIGN.MD)). |
 | **Week 7** | Authentication, Authorization & Admin Panel | [`app/auth.py`](app/auth.py), [`app/middleware.py`](app/middleware.py), [`app/controllers/api_auth_controller.py`](app/controllers/api_auth_controller.py), [`app/controllers/web_auth_controller.py`](app/controllers/web_auth_controller.py), [`ddd.md`](ddd.md) | - **Roles (`guest`, `graduate`, `admin`) & RBAC:** Permission matrix enforced on server.<br>- **Security:** `bcrypt` salted password hashing, JWT (`Bearer` + cookie), `AuthMiddleware` (`401` before validation, `403` on forbidden).<br>- **Pages:** Register, Login/Logout, Dynamic Role Navigation, User-Specific Pages (`/me`, `/my-jobs`, `/my-applications`) & Admin Panel (`/admin`). |
 | **Week 8** | Layered Architecture (`Controller -> Service -> Provider`) & External Services | [`app/services/`](app/services/), [`app/providers/`](app/providers/), [`app/controllers/api_ai_controller.py`](app/controllers/api_ai_controller.py), [`test_services.py`](test_services.py) | - **Layers:** Clean `Controller ➔ Service ➔ Provider` separation.<br>- **Outbound Service 1 (Mailing / Mailtrap.io):** Welcome email on register, password reset email (`/forgot-password`, `/reset-password`), and Admin Panel Mail Test (`/admin`).<br>- **Outbound Service 2 (AI Career Assistant):** Gemini API / local fallback provider for personalized career advice (`/api/ai/career-advice`) and job summaries (`/api/ai/jobs/:id/summary`). |
+| **Going Live (CI/CD)** | Production Deployment on Render + PostgreSQL + GitHub Actions Gate | [`Dockerfile`](Dockerfile), [`entrypoint.sh`](entrypoint.sh), [`render.yaml`](render.yaml), [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | - **Ready for a Server:** Dynamic `0.0.0.0:$PORT`, `alembic upgrade head` at start, `ADMIN_EMAIL` bootstrap, managed PostgreSQL.<br>- **CI Gate:** Builds Docker image, starts `postgres:16-alpine`, runs migrations, verifies `/api/health` (`200`) & `/api/db-status`.<br>- **CD Blueprint:** `render.yaml` (`autoDeployTrigger: checksPass`, `region: frankfurt`, `plan: free`). |
 
 
 ---
